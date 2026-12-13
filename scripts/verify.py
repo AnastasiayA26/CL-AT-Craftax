@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 
 from audit import FINAL, QWEN, EARLY, GOAL_IDS
+from sampling import GOALS, load_trials
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,7 +52,14 @@ def check_links():
     for path, n in [("ppo/comparison", 6), ("zero_shot/achievements", 67), ("zero_shot/qwen", 67)]:
         file = f"results/{path}.svg"
         check(file in md and len(ET.parse(ROOT / file).findall(".//{*}rect")) == 2 * n + 1, file)
-    for doc in ("README.md", "REPORT.md", "ARTIFACTS.md", "results/README.md", "report.html"):
+    for doc in (
+        "README.md",
+        "REPORT.md",
+        "ARTIFACTS.md",
+        "results/README.md",
+        "results/sampling/README.md",
+        "report.html",
+    ):
         source = ROOT / doc
         links = page.links if doc.endswith("html") else re.findall(r"\]\(([^)]+)\)", source.read_text())
         for href in links:
@@ -93,9 +101,35 @@ def outcomes():
     return rows
 
 
+def check_sampling(rows):
+    trials = load_trials()
+    check(list(GOALS) == list(GOAL_IDS), "sampling goal order")
+    overlap = 0
+    for name, trial in trials.items():
+        first, last = map(int, trial["maps"].split("-"))
+        count = int(trial["games"])
+        wins = {g: int(trial[g]) for g in GOALS}
+        check(count == last - first + 1 and sum(wins.values()) == int(trial["wins"]), name)
+        check(all(0 <= n <= count // len(GOALS) for n in wins.values()), name)
+        if name.startswith("heldout_"):
+            short = trials[name.replace("heldout_", "eval_")]
+            check(short["checkpoint"] == trial["checkpoint"], name)
+        if name in rows:
+            overlap += 1
+            check(set(rows[name]) == set(range(first, last + 1)), name)
+            solved = Counter(g["goal"] for g in rows[name].values() if g["success"] == "1")
+            check(solved == Counter(wins), name)
+    check(overlap == 24, "coverage of sampling trials in the main game tables")
+    a, b = trials["varg_all_nu35"], trials["varg_prog"]
+    for column in ("train_rows", "epochs", "updates", "maps", "temperature", "slots"):
+        check(a[column] == b[column], f"matched subsets: {column}")
+    print(f"Sampling: {len(trials)} evaluations, {overlap} cross-checked against the main tables.")
+
+
 def main():
     check_links()
     rows = outcomes()
+    check_sampling(rows)
     data = read("results/metrics.json")
     checked = set()
 

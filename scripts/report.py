@@ -5,6 +5,7 @@ from html import escape
 from pathlib import Path
 from string import Template
 
+from sampling import FILTERS, load_trials
 from report_views import charts, flow, github_view, write_summary
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +65,23 @@ def achievement_table(achievements, series):
     )
 
 
+def policy_name(name):
+    if name.endswith("_ratio"):
+        return "Гибрид + ratio loss"
+    if "gpt2" in name:
+        return "GPT-2"
+    return "H-Net" if "hnet" in name else "Гибрид"
+
+
+def training_name(name):
+    if name == "hybrid_f_plain":
+        return "Гибрид, свободные границы"
+    if name == "hybrid_f_grid_pickaxe2":
+        return "Гибрид, кирка ×2"
+    stage = "II" if name.endswith("s2") else "I"
+    return f"{policy_name(name)}, этап {stage}"
+
+
 def prep_table(names):
     rows = []
     for name in names:
@@ -73,7 +91,7 @@ def prep_table(names):
         best = min(val, key=lambda x: x["resp_ce"])
         rows.append(
             [
-                name,
+                training_name(name),
                 integer(info["params_total"]),
                 integer(info["n_train"]),
                 integer(info["bytes_seen"]),
@@ -85,13 +103,13 @@ def prep_table(names):
         )
     return table(
         [
-            "Запуск",
-            "Параметры LM",
-            "Строк train",
+            "Модель",
+            "Параметров",
+            "Примеров",
             "Байты",
             "Обновления",
             "Часы",
-            "Лучшая эпоха этапа",
+            "Лучшая эпоха",
             "CE ответа",
         ],
         rows,
@@ -109,7 +127,7 @@ def ppo_table():
         assert sum(x["upd_episodes"] for x in records) == len(read(f"logs/ppo/{name}/episodes.json"))
         rows.append(
             [
-                name,
+                policy_name(name),
                 integer(end["episodes"]),
                 integer(sum(x["minibatches"] for x in records)),
                 decimal(end["time"] / 3600, 2),
@@ -117,7 +135,9 @@ def ppo_table():
                 decimal(end["bpc"], 3) if end["bpc"] else "—",
             ]
         )
-    return table(["Запуск", "Завершено игр", "Шаги Actor", "Часы", "EV критика", "Байт / чанк"], rows)
+    return table(
+        ["Модель", "Завершено игр", "Обновления политики", "Часы", "EV критика", "Байт / чанк"], rows
+    )
 
 
 def compare_pairs(series):
@@ -313,10 +333,10 @@ def main():
     fields["planner"] = escape(data["planner"]["navigator_note"])
     fields["planner_answer"] = escape(data["planner"]["raw_response"])
     fields["qppo"] = table(
-        ["Запуск", "Обновления", "Шаги среды", "Завершено игр", "Часы"],
+        ["Модель", "Обновления", "Шаги среды", "Завершено игр", "Часы"],
         [
             [
-                name,
+                policy_name(name),
                 last["update"],
                 integer(last["env_steps"]),
                 last["episodes"],
@@ -425,30 +445,32 @@ def main():
     fields["qwen"] = table(
         ["Модель", "30 карт", "100 карт"], [[k, *map(score, v)] for k, v in data["qwen"].items()]
     )
-    fields["filters"] = table(
-        ["Обучение GPT-2", "Строк train", "Цель на валидации"],
-        [
+    trials = load_trials()
+    headings = ["Выборка GPT-2", "Примеров", "Эпох", "Побед на валидации"]
+    comparisons = []
+    for key, label in FILTERS.items():
+        row = trials["varg_" + key]
+        comparisons.append(
             [
                 label,
-                integer(read("results/pretraining/training.json")[f"gpt2_g_{key}"]["n_train"]),
-                score(extra["varg_" + key]),
+                integer(int(row["train_rows"])),
+                row["epochs"],
+                rate(int(row["wins"]), int(row["games"])),
             ]
-            for key, label in [
-                ("all", "Все эпизоды, допустимые шаги"),
-                ("succ", "Только успешные эпизоды"),
-                ("clean", "Успешные, без безрезультатных действий, до 400 байт"),
-                ("wa3", "Та же очистка, тройной вес токенов действия"),
-                ("do", "Та же очистка, dropout 0,1"),
-                ("half", "Та же очистка, первая половина карт"),
-                ("all_s2", "Все эпизоды, ещё 8 эпох"),
-                ("v2_s2", "Перераспределение целей, два этапа"),
-            ]
-        ],
+        )
+    fields["filters"] = table(headings, comparisons)
+    sample_notes = ROOT / "results/sampling/README.md"
+    before, remaining = sample_notes.read_text().split("<!-- filters -->")
+    _, after = remaining.split("<!-- /filters -->")
+    lines = ["| " + " | ".join(row) + " |" for row in [headings, *comparisons]]
+    lines.insert(1, "|" + "---|" * len(headings))
+    sample_notes.write_text(
+        before + "<!-- filters -->\n\n" + "\n".join(lines) + "\n\n<!-- /filters -->" + after
     )
     fields["sweep"] = table(
-        ["Конфигурация GPT-2", "Имя оценки", "Валидация · 200"],
+        ["Что меняла у GPT-2", "Валидация · 200"],
         [
-            [title, key, score(extra[key])]
+            [title, score(extra[key])]
             for key, title in [
                 ("var9_base", "KL 0,05, LR 0,00002, прогрев 2"),
                 ("var9_top2", "Обновлять только два верхних блока и финальную нормализацию"),
@@ -464,7 +486,7 @@ def main():
         ],
     )
     fields["errors"] = "".join(
-        f"<details><summary>Seed {r['seed']}, t = {r['t']}</summary>"
+        f"<details><summary>Карта {r['seed']}, ход {r['t'] + 1}</summary>"
         f"<pre>{escape(r['input'])}</pre><pre>{escape(r['response'])}</pre></details>"
         for r in read("results/collection/error_examples.json")
         if r["seed"] in (20569, 20534, 20274)
