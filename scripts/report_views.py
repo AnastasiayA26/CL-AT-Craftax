@@ -119,7 +119,7 @@ def github_view(html):
         body,
         flags=re.DOTALL,
     )
-    body = body.replace('<h3 id="validation">', "<h3>")
+    body = re.sub(r'<h3 id="[^"]+">', "<h3>", body)
     body = re.sub(r"</?(?:main|header|footer|section)\b[^>]*>", "\n", body)
     body = re.sub(r'<div class="scroll">(<table>.*?</table>)</div>', r"\1", body, flags=re.DOTALL)
     body = re.sub(r'<div class="call">(.*?)</div>', r"\n\n> \1\n\n", body)
@@ -157,4 +157,5 @@ def github_view(html):
     body = re.sub(r"\n{3,}", "\n\n", body.strip())
     title, rest = body.split("\n", 1)
     links = "[Обзор](README.md) · [Результаты по этапам](results/README.md) · [Веса и воспроизведение](ARTIFACTS.md) · [Скачать проект с HTML](https://github.com/AnastasiayA26/CL-AT-Craftax/archive/refs/heads/main.zip)"
-    (ROOT / "REPORT.md").write_text(title + "\n\n" + links + "\n" + rest + "\n")
+    charts = "[Кривые обучения](#кривые-обучения) · [Динамика PPO](#динамика-ppo) · [Сравнение на 100 картах](#итоговая-проверка-на-30-и-100-картах)"
+    (ROOT / "REPORT.md").write_text(f"{title}\n\n{links}\n\n{charts}\n{rest}\n")

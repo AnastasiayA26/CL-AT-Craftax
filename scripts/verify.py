@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from audit import EARLY, FINAL, GOAL_IDS, QWEN
 from sampling import GOALS, load_trials
@@ -71,12 +71,14 @@ def check_links():
             target = source.parent / url.path if url.path else source
             check(target.exists(), f"{doc} -> {href}")
             if url.fragment:
-                check(
-                    url.fragment in page.ids
-                    if target.suffix == ".html"
-                    else f'id="{url.fragment}"' in target.read_text(),
-                    href,
-                )
+                fragment = unquote(url.fragment)
+                if target.suffix == ".html":
+                    check(fragment in page.ids, href)
+                else:
+                    content = target.read_text()
+                    headings = re.findall(r"^#{1,6} ([\w -]+)$", content, re.MULTILINE)
+                    anchors = {heading.lower().replace(" ", "-") for heading in headings}
+                    check(fragment in anchors or f'id="{fragment}"' in content, href)
     print(f"Report: {page.tables} tables. Local links resolved.")
 
 
@@ -119,6 +121,11 @@ def check_figures(data):
         file = f"results/{path}.svg"
         svg = (ROOT / file).read_text().strip()
         check(file in md and svg in html and ET.fromstring(svg).find("{*}desc") is not None, file)
+    for path in ("pretraining/loss", "ppo/diagnostics"):
+        file = f"results/{path}.svg"
+        for text, marker in ((md, f"]({file})"), (html, f'data-file="{file}"')):
+            before, found, _ = text.partition(marker)
+            check(found and before.count("<details") == before.count("</details>"), f"inline {file}")
     prompt, answer = example(data)
     text = prompt + answer
     trace = read("results/qwen/boundaries.json")
