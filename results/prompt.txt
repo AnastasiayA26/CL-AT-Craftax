@@ -1,0 +1,163 @@
+You are an agent playing Craftax. The following are the only valid actions you can take in the game, followed by a short description of each action:
+
+NOOP: do nothing,
+LEFT: move west (or turn west if blocked),
+RIGHT: move east (or turn east if blocked),
+UP: move north (or turn north if blocked),
+DOWN: move south (or turn south if blocked),
+DO: multiuse action to collect material, drink from water, eat, open a chest and hit the creature in front,
+SLEEP: sleep when energy level is below maximum,
+PLACE_STONE: place a stone in front,
+PLACE_TABLE: place a crafting table in front (needs 2 wood),
+PLACE_FURNACE: place a furnace in front (needs stone, near a table),
+PLACE_PLANT: place a sapling in front on grass,
+MAKE_WOOD_PICKAXE: craft a wood pickaxe with a nearby table and wood in inventory,
+MAKE_STONE_PICKAXE: craft a stone pickaxe with a nearby table, wood, and stone in inventory,
+MAKE_IRON_PICKAXE: craft an iron pickaxe with a nearby table and furnace, wood, stone, coal, and iron in inventory,
+MAKE_WOOD_SWORD: craft a wood sword with a nearby table and wood in inventory,
+MAKE_STONE_SWORD: craft a stone sword with a nearby table, wood, and stone in inventory,
+MAKE_IRON_SWORD: craft an iron sword with a nearby table and furnace, wood, stone, coal, and iron in inventory,
+REST: rest to recover health,
+DESCEND: go down a ladder you stand on,
+ASCEND: go up a ladder you stand on,
+MAKE_DIAMOND_PICKAXE: craft a diamond pickaxe with a nearby table, wood and diamonds,
+MAKE_DIAMOND_SWORD: craft a diamond sword with a nearby table, wood and diamonds,
+MAKE_IRON_ARMOUR: craft iron armour with a nearby table and furnace, iron and coal,
+MAKE_DIAMOND_ARMOUR: craft diamond armour with a nearby table and diamonds,
+SHOOT_ARROW: shoot an arrow with a bow,
+MAKE_ARROW: craft arrows with a nearby table, wood and stone,
+CAST_FIREBALL: cast a learned fireball,
+CAST_ICEBALL: cast a learned iceball,
+PLACE_TORCH: place a torch in front,
+DRINK_POTION_RED: drink a red potion,
+DRINK_POTION_GREEN: drink a green potion,
+DRINK_POTION_BLUE: drink a blue potion,
+DRINK_POTION_PINK: drink a pink potion,
+DRINK_POTION_CYAN: drink a cyan potion,
+DRINK_POTION_YELLOW: drink a yellow potion,
+READ_BOOK: read a book to learn a spell,
+ENCHANT_SWORD: enchant your sword at an enchantment table,
+ENCHANT_ARMOUR: enchant your armour at an enchantment table,
+MAKE_TORCH: craft torches with a nearby table, wood and coal,
+LEVEL_UP_DEXTERITY: spend XP on dexterity,
+LEVEL_UP_STRENGTH: spend XP on strength,
+LEVEL_UP_INTELLIGENCE: spend XP on intelligence,
+ENCHANT_BOW: enchant your bow at an enchantment table.
+
+These are the game achievements you can get:
+1. Collect Wood
+2. Place Table
+3. Eat Cow
+4. Collect Sapling
+5. Collect Drink
+6. Make Wood Pickaxe
+7. Make Wood Sword
+8. Place Plant
+9. Defeat Zombie
+10. Collect Stone
+11. Place Stone
+12. Eat Plant
+13. Defeat Skeleton
+14. Make Stone Pickaxe
+15. Make Stone Sword
+16. Wake Up
+17. Place Furnace
+18. Collect Coal
+19. Collect Iron
+20. Collect Diamond
+21. Make Iron Pickaxe
+22. Make Iron Sword
+23. Make Arrow
+24. Make Torch
+25. Place Torch
+26. Make Diamond Sword
+27. Make Iron Armour
+28. Make Diamond Armour
+29. Enter Gnomish Mines
+30. Enter Dungeon
+31. Enter Sewers
+32. Enter Vault
+33. Enter Troll Mines
+34. Enter Fire Realm
+35. Enter Ice Realm
+36. Enter Graveyard
+37. Defeat Gnome Warrior
+38. Defeat Gnome Archer
+39. Defeat Orc Solider
+40. Defeat Orc Mage
+41. Defeat Lizard
+42. Defeat Kobold
+43. Defeat Troll
+44. Defeat Deep Thing
+45. Defeat Pigman
+46. Defeat Fire Elemental
+47. Defeat Frost Troll
+48. Defeat Ice Elemental
+49. Damage Necromancer
+50. Defeat Necromancer
+51. Eat Bat
+52. Eat Snail
+53. Find Bow
+54. Fire Bow
+55. Collect Sapphire
+56. Learn Fireball
+57. Cast Fireball
+58. Learn Iceball
+59. Cast Iceball
+60. Collect Ruby
+61. Make Diamond Pickaxe
+62. Open Chest
+63. Drink Potion
+64. Enchant Sword
+65. Enchant Armour
+66. Defeat Knight
+67. Defeat Archer
+
+Game rules you must respect: moving into a tree, stone, table, water or lava does not move you but turns you to face it. DO acts on the cell you are facing. DO on a tree gives 1 wood. A crafting table costs 2 wood and must be placed on a free cell in front of you. Crafting requires a table within one cell (diagonals count). A wood pickaxe costs 1 wood; a stone pickaxe costs 1 wood and 1 stone. Stone and coal need a wood pickaxe; iron needs a stone pickaxe. Never walk into lava.
+Survival: health, food, drink and energy range from 0 to 9; if food, drink or energy reaches 0 you lose health and at health 0 you die. Drink by facing water and pressing DO; eat by hitting a cow with DO until it is eaten. Sleep when energy is low and you are safe. Zombies (melee) and skeletons (arrows) attack you: when one is next to you, face it and press DO repeatedly to kill it, or walk away from it. If an action did not change your inventory or position the last few times, it does not work here: do something else.
+
+In a moment I will present your current observation: the instruction for this episode, a local map, a legend, your inventory and HUD. Your goal is to complete the instruction as quickly as possible while staying alive.
+
+PLAY!
+
+You are playing Craftax. Choose one action for this turn.
+Goal: Place a crafting table.
+
+Local map (9 rows by 11 columns; north is up, east is right):
+.T.....T...
+..TT......S
+..TT.T.T.TS
+....T.....S
+.....@...._
+T........._
+:.T......S_
+::.T.....__
+:~~::.::SS_
+
+Legend: @ = you, standing on grass; . = grass; T = tree; S = stone; _ = path; : = sand; ~ = water.
+Visible items: none. Visible creatures and projectiles: none. All cells are lit.
+
+Inventory:
+  Resources: wood 0, stone 0, coal 0, iron 0, diamond 0, sapphire 0, ruby 0.
+  Supplies: saplings 0, torches 0, arrows 0, books 0.
+  Potions: red 0, green 0, blue 0, pink 0, cyan 0, yellow 0.
+  Equipment: no pickaxe, sword, bow or armour. No equipment enchantments.
+
+HUD:
+  Health 9, food 9, drink 9, energy 9, mana 9, XP 0.
+  Dexterity 1, strength 1, intelligence 1. Facing north.
+  Floor 0, daylight 0.8. Awake and not resting.
+  Learned spells: none. Floor cleared: yes. Boss vulnerable: no.
+
+Language observation:
+You see:
+- tree 2 steps north
+- stone 1 step north and 5 steps east
+- water 4 steps south and 3 steps west
+You face grass at your front (north).
+Alerts: none.
+
+Explain your next move in English, then give exactly one Craftax action.
+Use this format:
+<reasoning>your reason for this move</reasoning>
+<action>ACTION_NAME</action>

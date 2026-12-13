@@ -1,0 +1,54 @@
+{
+  "weights": {
+    "gpt2-pre.pt": {
+      "path": "ckpt/gpt2_f_s2/best.pt",
+      "sha256": "4388c233192d8ebc32dafc6cded4033aa49f33ec9751452116dea459639d143f"
+    },
+    "hnet-pre.pt": {
+      "path": "ckpt/hnet_f_grid/best.pt",
+      "sha256": "76ccbcf4a6bb306bc7ac050252b662a9e0f4c7da3dccd49979ba559e2990932a"
+    },
+    "hybrid-pre.pt": {
+      "path": "ckpt/hybrid_f_s2/best.pt",
+      "sha256": "8ec6f64316df98d51c76349688f52af1969b1ae647e63e22c2cd3a81b911b6a5"
+    },
+    "gpt2-ppo.pt": {
+      "path": "ckpt/compare_ppo_gpt2/final.pt",
+      "sha256": "121296f19eb83a57d9f6fcf3b317d45df1738f2aa81ebdd526113d4c810ead52"
+    },
+    "hybrid-ppo.pt": {
+      "path": "ckpt/compare_ppo_hybrid/final.pt",
+      "sha256": "fa2bafff98b494f761780ca2eeaecd6bd167520fb2097b6b4113eb9f53c1c51f"
+    },
+    "hybrid-ppo-ratio.pt": {
+      "path": "ckpt/compare_ppo_hybrid_ratio/final.pt",
+      "sha256": "b42bfa2086662bb30ffd4015074b0d7be585a127a27a594645bccf62d6b62f81"
+    }
+  },
+  "datasets": {
+    "gptoss.zip": {
+      "dir": "runs/dataset_gptoss/episodes",
+      "sha256": "2ef34f455fc295e2467cdb8d790cb65d940d34dcb539ec5a3cb755c9b23c30b7",
+      "split": "dataset_gptoss_split.csv"
+    },
+    "qwen.zip": {
+      "dir": "runs/dataset/episodes",
+      "sha256": "9b3259e7b2fda1b24f7dd9890727442c0dd852606d3ab4924630151adf868c9d",
+      "split": "dataset_split.csv"
+    }
+  },
+  "evidence": {
+    "evidence/tests.zip": {
+      "sha256": "3672c46d2f97addd77c3eed49c8622ec836c5d406811a22aec0cb706cf4d813c",
+      "size": 3400
+    },
+    "evidence/pretraining.zip": {
+      "sha256": "48b2c56341975723db9bb63eb797db4ee6afb7233cc7bc96efc708ef868d504f",
+      "size": 3000
+    },
+    "evidence/ppo-search.zip": {
+      "sha256": "0c3ff2ca85a6e079c0a42dff906aba6e473613527fc855189deff04e4d20c6d9",
+      "size": 2400
+    }
+  }
+}

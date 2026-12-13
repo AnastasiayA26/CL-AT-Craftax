@@ -1,0 +1,11 @@
+{
+ "ckpt": "../ckpt/hybrid_f_s2/best.pt",
+ "seeds": "50000-50199",
+ "out": "../runs/varf_hybrid_f_s2",
+ "max_steps": 300,
+ "slots": 64,
+ "max_new": 600,
+ "temperature": 1.0,
+ "history": 0,
+ "gen_seed": 0
+}

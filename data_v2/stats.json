@@ -1,0 +1,12 @@
+{
+ "episodes_train": 800,
+ "steps": 43506,
+ "kept_train": 26321,
+ "dropped_overrides_planner": 7768,
+ "dropped_hint_mention": 1278,
+ "dropped_contradicts_observation": 2249,
+ "episodes_validation": 100,
+ "kept_validation": 2924,
+ "episodes_test": 100,
+ "kept_test": 2966
+}

@@ -1,0 +1,76 @@
+"""Install the verified checkpoints or episodes for this release. No overwrite of different local files."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = json.loads((ROOT / "results/release.json").read_text())
+DATA = "fansic04/craftax-cl-at"
+MODELS = "fansic04/craftax-cl-at-policies"
+
+
+def install(dest, content):
+    path = ROOT / dest
+    if not path.resolve().is_relative_to(ROOT):
+        raise ValueError(f"Outside the project: {path}")
+    if path.exists():
+        if path.read_bytes() != content:
+            raise FileExistsError(f"Local file differs: {dest}")
+        return
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with path.open("xb") as stream:
+        stream.write(content)
+
+
+def retrieve(kind, filename, info, local):
+    if kind == "evidence":
+        source = ROOT / filename
+    elif local:
+        source = local / ("models" if kind == "weights" else "dataset") / filename
+    else:
+        from huggingface_hub import hf_hub_download
+
+        model = kind == "weights"
+        source = Path(
+            hf_hub_download(
+                repo_id=MODELS if model else DATA,
+                filename=filename,
+                repo_type="model" if model else "dataset",
+                revision="86d8ca0f0ea09bd2ed8c31fdebcc18ab6519a763"
+                if model
+                else "e4315dbdb28bd0b42e74d9b56e8b6ba36c0dafa0",
+            )
+        )
+    if hashlib.sha256(source.read_bytes()).hexdigest() != info["sha256"]:
+        raise ValueError(f"SHA-256 mismatch: {filename}")
+    if kind == "weights":
+        install(info["path"], source.read_bytes())
+    else:
+        with zipfile.ZipFile(source) as archive:
+            members = archive.namelist()
+            if len(set(members)) != len(members) or len(members) != info.get("size", 1000):
+                raise ValueError(f"Wrong episode count: {filename}")
+            for name in members:
+                if not re.fullmatch(r"runs/[A-Za-z0-9_]+/episodes/seed_[0-9]+\.json\.gz", name):
+                    raise ValueError(f"Unexpected member: {name}")
+                if kind == "datasets" and Path(name).parent.as_posix() != info["dir"]:
+                    raise ValueError(name)
+                install(name, archive.read(name))
+    print("Verified", filename)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("group", choices=["all", "weights", "datasets", "gptoss", "qwen", "evidence"])
+    parser.add_argument(
+        "--local", type=Path, help="Folder containing dataset/ and models/ instead of Hub access"
+    )
+    args = parser.parse_args()
+    for kind, entries in FILES.items():
+        for filename, info in entries.items():
+            if args.group in ("all", kind) or (kind == "datasets" and args.group == Path(filename).stem):
+                retrieve(kind, filename, info, args.local)

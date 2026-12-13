@@ -1,0 +1,11 @@
+{
+ "ckpt": "../ckpt/hybrid_v2s2/best.pt",
+ "seeds": "20900-20999",
+ "out": "../runs/heldout_pre_hybrid_v2s2",
+ "max_steps": 300,
+ "slots": 64,
+ "max_new": 320,
+ "temperature": 1.0,
+ "history": 0,
+ "gen_seed": 0
+}

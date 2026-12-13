@@ -1,0 +1,10 @@
+{
+  "craftax": {
+    "repository": "https://github.com/MichaelTMatthews/Craftax",
+    "commit": "d8499d3da008f21c8b67404aae72551c9b1d636a"
+  },
+  "BALROG": {
+    "repository": "https://github.com/BALROG-ai/BALROG",
+    "commit": "b7afe79e3e4265811cfa985ed7c95c4d1a11e3f5"
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "episodes_train_place_table": 160,
+ "episodes_train": 800,
+ "steps": 109042,
+ "kept_train": 83984,
+ "episodes_train_make_wood_pickaxe": 160,
+ "episodes_train_collect_stone": 160,
+ "dropped_contradicts_observation": 3438,
+ "episodes_train_make_stone_pickaxe": 160,
+ "episodes_train_collect_iron": 160,
+ "dropped_too_long": 1315,
+ "dropped_invalid": 393,
+ "episodes_validation": 100,
+ "kept_validation": 10028,
+ "episodes_test": 100,
+ "kept_test": 9884
+}

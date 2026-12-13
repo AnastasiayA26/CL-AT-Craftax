@@ -1,0 +1,11 @@
+{
+ "ckpt": "../ckpt/ppo5_hybrid/final.pt",
+ "seeds": "zero_shot",
+ "out": "../runs/eval_post5_hybrid",
+ "max_steps": 300,
+ "slots": 30,
+ "max_new": 320,
+ "temperature": 1.0,
+ "history": 0,
+ "gen_seed": 0
+}

@@ -1,0 +1,11 @@
+{
+ "ckpt": "../ckpt/gpt2_g_all/best.pt",
+ "seeds": "50000-50199",
+ "out": "../runs/varg_all",
+ "max_steps": 300,
+ "slots": 100,
+ "max_new": 320,
+ "temperature": 1.0,
+ "history": 0,
+ "gen_seed": 0
+}

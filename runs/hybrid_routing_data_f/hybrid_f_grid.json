@@ -1,0 +1,22 @@
+{
+  "checkpoint": "hybrid_f_grid/best.pt",
+  "split": "data_f/validation.jsonl",
+  "examples": 10028,
+  "positions_include_prompt_newline_and_response_eos": true,
+  "segments": {
+    "input": {
+      "positions": 11484499,
+      "boundaries": 3678530,
+      "forced": 1083024,
+      "positions_per_boundary": 3.1220348889366134,
+      "free_boundary_fraction": 0.249532494189526
+    },
+    "response": {
+      "positions": 2635273,
+      "boundaries": 628790,
+      "forced": 0,
+      "positions_per_boundary": 4.191022439924299,
+      "free_boundary_fraction": 0.2386052602519739
+    }
+  }
+}

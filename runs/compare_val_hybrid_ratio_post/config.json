@@ -1,0 +1,11 @@
+{
+ "ckpt": "../ckpt/compare_ppo_hybrid_ratio/final.pt",
+ "seeds": "50000-50199",
+ "out": "../runs/compare_val_hybrid_ratio_post",
+ "max_steps": 300,
+ "slots": 64,
+ "max_new": 600,
+ "temperature": 1.0,
+ "history": 0,
+ "gen_seed": 0
+}

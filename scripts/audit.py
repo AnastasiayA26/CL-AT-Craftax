@@ -1,0 +1,266 @@
+"""Recompute the evidence in report.html from compressed episodes, without a GPU."""
+
+import csv
+import gzip
+import json
+from collections import Counter
+from pathlib import Path
+import random
+import statistics
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "clat"))
+from craftax_obs import ACHIEVEMENT_NAMES
+from quality import check_step, explains_action
+from seeds import DATASET, TEST, ZERO_SHOT, goal_of, split_of
+from text import GOAL_IDS, GOALS, parse_response
+
+RESULTS = ROOT / "results"
+VAL = range(50000, 50200)
+FINAL = {
+    "GPT-2": ("varf_gpt2_f_s2", "gpt2_pre"),
+    "GPT-2 + PPO": ("compare_val_gpt2_post", "gpt2_post"),
+    "H-Net": ("varf_hnet_f_grid", "hnet_f_grid_pre"),
+    "Hybrid": ("varf_hybrid_f_s2", "hybrid_pre"),
+    "Hybrid + PPO": ("compare_val_hybrid_post", "hybrid_post"),
+    "Hybrid + PPO + ratio": ("compare_val_hybrid_ratio_post", "hybrid_ratio_post"),
+}
+TEACHERS = [
+    "zero_shot",
+    "zero_shot_v2_qwen3_8b",
+    "zero_shot_gptoss20b_low",
+    "zero_shot_v2_gptoss20b_low",
+    "dataset",
+    "dataset_gptoss",
+]
+REQUIRED = {
+    "observation",
+    "slm_input",
+    "raw_response",
+    "parsed_action",
+    "executed_action",
+    "reward",
+    "new_achievements",
+    "done",
+    "valid",
+    "has_both_tags",
+}
+
+
+def save(name, value):
+    (RESULTS / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
+def load(run, seed):
+    with gzip.open(ROOT / "runs" / run / "episodes" / f"seed_{seed}.json.gz", "rt") as f:
+        episode = json.load(f)
+    assert episode["seed"] == seed and episode["goal_id"] == goal_of(seed), (run, seed)
+    assert episode["n_steps"] == len(episode["steps"]) <= 300
+    assert episode["steps"][-1]["done"] and not any(s["done"] for s in episode["steps"][:-1])
+    assert episode["goal_success"] == (GOALS[episode["goal_id"]][1] in episode["achievements"])
+    assert set(episode["achievements"]) <= set(ACHIEVEMENT_NAMES)
+    return episode
+
+
+def summarize(run, seeds, writer, reference=None):
+    counts, stats, failures = Counter(), Counter(), Counter()
+    wins, lengths = [], []
+    by_goal = {g: [] for g in GOAL_IDS}
+    sample = []
+    rng = random.Random(42)
+    example = None
+    for seed in seeds:
+        ep = load(run, seed)
+        if ep["goal_success"]:
+            wins.append(seed)
+        lengths.append(ep["n_steps"])
+        by_goal[ep["goal_id"]].append((ep["goal_success"], ep["n_steps"], ep["stop_reason"]))
+        counts.update(set(ep["achievements"]))
+        failures[ep["stop_reason"]] += 1
+        writer.writerow(
+            [
+                run,
+                seed,
+                ep["goal_id"],
+                int(ep["goal_success"]),
+                ep["n_steps"],
+                ep["stop_reason"],
+                "|".join(ep["achievements"]),
+            ]
+        )
+        if run in TEACHERS:
+            assert ep["split"] == split_of(seed) and ep["instruction"] and ep["teacher_id"]
+        for i, step in enumerate(ep["steps"]):
+            stats["steps"] += 1
+            valid = step["valid"] and step["has_both_tags"]
+            stats["valid"] += valid
+            if run in TEACHERS:
+                assert REQUIRED <= step.keys() and step["t"] == i
+                stats["retried"] += step["n_attempts"] > 1
+                stats["one_wood"] += (
+                    step["executed_action"] == "PLACE_TABLE"
+                    and step["observation"]["inventory"]["wood"] == 1
+                )
+                stats["tables"] += step["executed_action"] == "PLACE_TABLE"
+                if "navigator_action" in step:
+                    stats["agreed"] += step["navigator_action"] == step["executed_action"]
+                if run in ("dataset", "dataset_gptoss"):
+                    index = len(sample) if len(sample) < 200 else rng.randrange(stats["steps"])
+                    if index < 200:
+                        row = dict(
+                            seed=seed,
+                            t=step["t"],
+                            valid=valid,
+                            action=step["parsed_action"],
+                            response=step["raw_response"],
+                            input=step["slm_input"],
+                        )
+                        if valid:
+                            row.update(check_step(step))
+                        if index == len(sample):
+                            sample.append(row)
+                        else:
+                            sample[index] = row
+            if reference is not None:
+                for key in ("input_tokens", "output_tokens", "input_chunks", "output_chunks"):
+                    stats[key] += step.get(key) or 0
+                if seed == 30000 and i == 0:
+                    example = step["raw_response"]
+                if not valid:
+                    continue
+                parsed = parse_response(step["raw_response"])
+                assert parsed["valid"] and parsed["action"] == step["executed_action"]
+                # Only the first observation is persisted by eval_slm. Later turns
+                # support the lexical action check, but no claims about grounding.
+                if i == 0:
+                    first = reference[seed]
+                    assert first["slm_input"] == step["slm_input"]
+                    row = check_step(
+                        dict(
+                            observation=first["observation"],
+                            reasoning=parsed["reasoning"],
+                            parsed_action=parsed["action"],
+                        ),
+                        planning_words=True,
+                    )
+                    stats["first_valid"] += 1
+                    if row["checks"]:
+                        stats["checkable"] += 1
+                        stats["grounded"] += row["grounded"]
+                stats["explained"] += explains_action(parsed["reasoning"], parsed["action"])
+    if sample:
+        save(run + "_sample.json", sample)
+        valid_rows = [x for x in sample if x["valid"]]
+        checked = [x for x in valid_rows if x["checks"]]
+        stats.update(
+            {
+                "sample": len(sample),
+                "sample_valid": len(valid_rows),
+                "checkable": len(checked),
+                "grounded": sum(x["grounded"] for x in checked),
+                "explained": sum(x["explained"] for x in valid_rows),
+            }
+        )
+    goals = []
+    for group in by_goal.values():
+        goals.append(
+            [
+                sum(x[0] for x in group),
+                len(group),
+                round(statistics.mean(x[1] for x in group), 1),
+                sum(x[2] == "death" for x in group),
+                sum(x[2] == "step_limit" for x in group),
+            ]
+        )
+    return dict(
+        n=len(seeds),
+        wins=wins,
+        goals=goals,
+        achievements=[counts[a] for a in ACHIEVEMENT_NAMES],
+        stops=failures,
+        median=statistics.median(lengths),
+        example=example,
+        **stats,
+    )
+
+
+def main():
+    RESULTS.mkdir(exist_ok=True)
+    ref = {
+        seed: load("zero_shot_v2_gptoss20b_low" if seed >= 30000 else "dataset_gptoss", seed)["steps"][0]
+        for seed in ZERO_SHOT + TEST
+    }
+    prompt = lambda run: json.loads((ROOT / "runs" / run / "config.json").read_text())["system_prompt"]
+    assert prompt("zero_shot_v2_gptoss20b_low") == prompt("dataset_gptoss")
+    (RESULTS / "prompt.txt").write_text(
+        prompt("dataset_gptoss") + "\n\n" + ref[30000]["teacher_user_message"] + "\n"
+    )
+    results = {
+        "achievements": ACHIEVEMENT_NAMES,
+        "teachers": {},
+        "students": {},
+        "qwen": {},
+        "additional": {},
+    }
+    with (RESULTS / "episodes.csv").open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["run", "seed", "goal", "success", "steps", "stop", "achievements"])
+        for run in TEACHERS:
+            seeds = ZERO_SHOT if run.startswith("zero_shot") else DATASET
+            assert len(list((ROOT / "runs" / run / "episodes").glob("*.gz"))) == len(seeds)
+            results["teachers"][run] = summarize(run, seeds, writer)
+        for label, (val, slug) in FINAL.items():
+            run = "compare_test_" + slug
+            results["students"][label] = [
+                summarize(val, VAL, writer),
+                summarize(run, ZERO_SHOT, writer, ref),
+                summarize(run, TEST, writer, ref),
+            ]
+        for label, slug in zip(
+            FINAL,
+            [
+                "pre_gpt2_v2",
+                "post5_gpt2",
+                "pre_hnet_v2s2",
+                "pre_hybrid_v2s2",
+                "post5_hybrid",
+                "post5_hybrid_ratio",
+            ],
+        ):
+            results["qwen"][label] = [
+                summarize("eval_" + slug, ZERO_SHOT, writer),
+                summarize("heldout_" + slug, TEST, writer),
+            ]
+        extra = results["additional"]
+        for run in (
+            "varf_gpt2_f varf_hybrid_f_grid varf_hybrid_f_plain varf_hybrid_f_grid_pickaxe2 "
+            "varg_all varg_succ varg_clean varg_wa3 varg_do varg_half varg_all_s2 varg_v2_s2 "
+            "var9_base var9_warm0 var9_top2 var9_lr5 var9_nokl var10_act var10_hard var10_hardact "
+            "var10_hardact_dp var10_hardact_lr val_gpt2_ppo_length_upd6 val_gpt2_ppo_length_upd10"
+        ).split():
+            extra[run] = summarize(run, VAL, writer)
+        for run in ["replica_61000_gpt2_pre", "replica_61000_gpt2_post", "replica_61000_hybrid_pre"]:
+            extra[run] = summarize(run, range(61000, 61200), writer)
+        for run in [
+            "compare_test_gpt2_round9_pre",
+            "compare_test_gpt2_round9_nokl_post",
+            "compare_test_stage1_gpt2_f",
+            "compare_test_stage1_hybrid_f_grid",
+        ]:
+            extra[run] = [summarize(run, seeds, writer) for seeds in (ZERO_SHOT, TEST)]
+    save("metrics.json", results)
+    for name in ["dataset_gptoss", "dataset"]:
+        with (RESULTS / (name + "_split.csv")).open("w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["seed", "split", "goal", "path"])
+            for seed in DATASET:
+                writer.writerow(
+                    [seed, split_of(seed), goal_of(seed), f"runs/{name}/episodes/seed_{seed}.json.gz"]
+                )
+    for k, v in results["students"].items():
+        print(k, [len(x["wins"]) for x in v])
+
+
+if __name__ == "__main__":
+    main()

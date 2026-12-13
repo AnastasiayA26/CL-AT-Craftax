@@ -1,0 +1,351 @@
+"""Render the offline report from the checked-in evidence. Standard library only."""
+
+import json
+from html import escape
+from pathlib import Path
+from string import Template
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return json.loads((ROOT / path).read_text())
+
+
+def integer(n):
+    return f"{n:,}".replace(",", " ")
+
+
+def decimal(n, places=1):
+    return f"{n:.{places}f}".replace(".", ",")
+
+
+def rate(n, total):
+    return f"{integer(n)}/{integer(total)} · {decimal(100 * n / total)}%" if total else "—"
+
+
+def score(series):
+    return rate(len(series["wins"]), series["n"])
+
+
+def table(headers, rows):
+    items = ['<div class="scroll"><table><thead><tr>']
+    items.extend(f'<th scope="col">{escape(h)}</th>' for h in headers)
+    items.append("</tr></thead><tbody>")
+    for row in rows:
+        assert len(row) == len(headers)
+        items.append(f'<tr><th scope="row">{escape(str(row[0]))}</th>')
+        items.extend(f"<td>{escape(str(x))}</td>" for x in row[1:])
+        items.append("</tr>")
+    items.append("</tbody></table></div>")
+    return "".join(items)
+
+
+def bar(percent, style=""):
+    return f'<span class="track {style}"><i style="width:{percent:.5f}%"></i></span>'
+
+
+def comparison(data):
+    rows = []
+    for label, series in data.items():
+        rows.append([label, *map(score, series)])
+    return table(["Модель", "Валидация · 200", "Тест · 30", "Отложенные · 100"], rows)
+
+
+def achievement_table(achievements, series):
+    return table(
+        ["Достижение", *series],
+        [
+            [name, *[rate(d["achievements"][i], d["n"]) for d in series.values()]]
+            for i, name in enumerate(achievements)
+        ],
+    )
+
+
+def prep_table(names):
+    rows = []
+    for name in names:
+        info = read(f"ckpt/{name}/summary.json")
+        log = (ROOT / f"ckpt/{name}/train_log.jsonl").read_text().splitlines()
+        val = [x["val"] for x in map(json.loads, log) if "val" in x]
+        best = min(val, key=lambda x: x["resp_ce"])
+        rows.append(
+            [
+                name,
+                integer(info["params_total"]),
+                integer(info["n_train"]),
+                integer(info["bytes_seen"]),
+                integer(info["updates"]),
+                decimal(info["train_time_s"] / 3600, 2),
+                best["epoch"] + 1,
+                decimal(best["resp_ce"], 5),
+            ]
+        )
+    return table(
+        [
+            "Запуск",
+            "Параметры LM",
+            "Строк train",
+            "Байты",
+            "Обновления",
+            "Часы",
+            "Лучшая эпоха этапа",
+            "CE ответа",
+        ],
+        rows,
+    )
+
+
+def ppo_table():
+    rows = []
+    for name in ("compare_ppo_gpt2", "compare_ppo_hybrid", "compare_ppo_hybrid_ratio"):
+        records = list(map(json.loads, (ROOT / f"ckpt/{name}/ppo_log.jsonl").read_text().splitlines()))
+        end = records[-1]
+        assert len(records) == 14 and end["env_steps"] == 229376
+        assert sum(x["upd_episodes"] for x in records) == len(read(f"ckpt/{name}/train_episodes.json"))
+        rows.append(
+            [
+                name,
+                integer(end["episodes"]),
+                integer(sum(x["minibatches"] for x in records)),
+                decimal(end["time"] / 3600, 2),
+                decimal(end["ev"], 3),
+                decimal(end["bpc"], 3) if end["bpc"] else "—",
+            ]
+        )
+    return table(["Запуск", "Завершено игр", "Шаги Actor", "Часы", "EV критика", "Байт / чанк"], rows)
+
+
+def compare_pairs(series):
+    rows = []
+    for a, b in [
+        ("GPT-2", "GPT-2 + PPO"),
+        ("Hybrid", "Hybrid + PPO"),
+        ("Hybrid", "Hybrid + PPO + ratio"),
+        ("Hybrid + PPO", "Hybrid + PPO + ratio"),
+        ("GPT-2 + PPO", "Hybrid + PPO"),
+    ]:
+        first = set(series[a][2]["wins"])
+        last = set(series[b][2]["wins"])
+        rows.append(
+            [
+                a + " → " + b,
+                len(last - first),
+                len(first - last),
+                len(first & last),
+                100 - len(first | last),
+                f"{len(last) - len(first):+d}",
+            ]
+        )
+    return table(
+        ["Переход", "Выиграли новую", "Потеряли победу", "Обе выиграли", "Обе проиграли", "Δ, п.п."],
+        rows,
+    )
+
+
+def sequence_table(students):
+    rows = []
+    for name, (_, d, _) in students.items():
+        avg = lambda k: decimal(d[k] / d["steps"]) if d.get(k) else "—"
+        rows.append(
+            [
+                name,
+                integer(d["steps"]),
+                avg("input_tokens"),
+                avg("output_tokens"),
+                avg("input_chunks"),
+                avg("output_chunks"),
+                integer(d["input_tokens"]),
+                integer(d["output_tokens"]),
+            ]
+        )
+    return table(
+        [
+            "Модель",
+            "Ходов",
+            "Вход / ход",
+            "Выход / ход",
+            "Чанки входа",
+            "Чанки выхода",
+            "Всего вход",
+            "Всего выход",
+        ],
+        rows,
+    )
+
+
+def alignment(students):
+    rows = []
+    for name, (_, a, b) in students.items():
+        total = lambda k: a.get(k, 0) + b.get(k, 0)
+        rows.append(
+            [
+                name,
+                rate(total("valid"), total("steps")),
+                rate(total("explained"), total("valid")),
+                rate(total("checkable"), 130),
+                rate(total("grounded"), total("checkable")),
+            ]
+        )
+    return table(
+        [
+            "Модель",
+            "Формат",
+            "Лексическое совпадение",
+            "Проверяемый первый ход",
+            "Без найденного противоречия",
+        ],
+        rows,
+    )
+
+
+def main():
+    data = read("results/metrics.json")
+    studies = data["students"]
+    teachers = data["teachers"]
+    extra = data["additional"]
+    goals = ["Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]
+    zs = teachers["zero_shot_v2_gptoss20b_low"]
+    collected = teachers["dataset_gptoss"]
+    achievements = data["achievements"]
+    fields = {}
+    fields["scores"] = comparison(studies)
+    fields["paired"] = compare_pairs(studies)
+    fields["chart"] = "".join(
+        f'<div class="row"><span>{name}</span>{bar(len(v[2]["wins"]), style)}'
+        f"<b>{len(v[2]['wins'])}%</b></div>"
+        for (name, v), style in zip(studies.items(), ["pre", "", "pre", "pre", "", "ratio"])
+    )
+    fields["teachers"] = table(
+        ["Учитель", "Промпт", "Успех", "Смерть", "Лимит", "Формат", "Стол с 1 ед. дерева"],
+        [
+            [
+                label,
+                version,
+                score(d),
+                d["stops"]["death"],
+                d["stops"]["step_limit"],
+                rate(d["valid"], d["steps"]),
+                f"{d['one_wood']}/{d['tables']}",
+            ]
+            for label, version, d in [
+                ("Qwen3-8B", "v1", teachers["zero_shot"]),
+                ("Qwen3-8B", "v2", teachers["zero_shot_v2_qwen3_8b"]),
+                ("GPT-OSS-20B", "v1", teachers["zero_shot_gptoss20b_low"]),
+                ("GPT-OSS-20B", "v2", zs),
+            ]
+        ],
+    )
+    fields["teacher_goals"] = table(
+        ["Цель", "Zero-shot", "Сбор", "Среднее шагов", "Смерть", "Лимит"],
+        [
+            [name, rate(*z[:2]), rate(*c[:2]), decimal(c[2]), *c[3:]]
+            for name, z, c in zip(goals, zs["goals"], collected["goals"])
+        ],
+    )
+    fields["achievement_chart"] = "".join(
+        f'<div class="ach"><code>{name}</code>{bar(100 * z / 30)}<span>{rate(z, 30)}</span>'
+        f"<span>{rate(c, 1000)}</span></div>"
+        for name, z, c in zip(achievements, zs["achievements"], collected["achievements"])
+    )
+    fields["teacher_ach"] = achievement_table(
+        achievements,
+        {
+            "GPT-OSS v2 · 30": zs,
+            "Сбор · 1 000": collected,
+            "GPT-OSS v1 · 30": teachers["zero_shot_gptoss20b_low"],
+            "Qwen v1 · 30": teachers["zero_shot"],
+            "Qwen v2 · 30": teachers["zero_shot_v2_qwen3_8b"],
+            "Qwen с подсказкой · 1 000": teachers["dataset"],
+        },
+    )
+    fields["student_ach"] = achievement_table(achievements, {k: s[1] for k, s in studies.items()})
+    fields["heldout_ach"] = achievement_table(achievements, {k: s[2] for k, s in studies.items()})
+    fields["qwen_ach"] = achievement_table(achievements, {k: s[0] for k, s in data["qwen"].items()})
+    fields["train"] = prep_table(
+        [
+            "gpt2_f",
+            "hybrid_f_plain",
+            "hybrid_f_grid",
+            "hnet_f_grid",
+            "gpt2_f_s2",
+            "hybrid_f_s2",
+            "hybrid_f_grid_pickaxe2",
+        ]
+    )
+    fields["qtrain"] = prep_table(["gpt2_v2", "hnet_v2s2", "hybrid_v2s2"])
+    fields["tokens"] = sequence_table(studies)
+    fields["alignment"] = alignment(studies)
+    fields["ppo"] = ppo_table()
+    fields["examples"] = "".join(
+        f"<h4>{escape(k)}</h4><pre>{escape(s[1]['example'])}</pre>" for k, s in studies.items()
+    )
+    fields["qwen"] = table(
+        ["Модель", "30 карт", "100 карт"], [[k, *map(score, v)] for k, v in data["qwen"].items()]
+    )
+    fields["by_goal"] = table(
+        ["Модель", *goals, "Смерть", "Лимит"],
+        [
+            [
+                k,
+                *[f"{g[0]}/20" for g in s[2]["goals"]],
+                s[2]["stops"]["death"],
+                s[2]["stops"]["step_limit"],
+            ]
+            for k, s in studies.items()
+        ],
+    )
+    fields["small"] = table(
+        ["Модель", *goals], [[k, *[f"{g[0]}/6" for g in s[1]["goals"]]] for k, s in studies.items()]
+    )
+    fields["filters"] = table(
+        ["Обучение GPT-2", "Строк train", "Цель на валидации"],
+        [
+            [
+                label,
+                integer(read(f"ckpt/gpt2_g_{key}/summary.json")["n_train"]),
+                score(extra["varg_" + key]),
+            ]
+            for key, label in [
+                ("all", "Все эпизоды, допустимые шаги"),
+                ("succ", "Только успешные эпизоды"),
+                ("clean", "Успешные, без безрезультатных действий, до 400 байт"),
+                ("wa3", "Та же очистка, тройной вес токенов действия"),
+                ("do", "Та же очистка, dropout 0,1"),
+                ("half", "Та же очистка, первая половина карт"),
+                ("all_s2", "Все эпизоды, ещё 8 эпох"),
+                ("v2_s2", "Перераспределение целей, два этапа"),
+            ]
+        ],
+    )
+    fields["sweep"] = table(
+        ["Конфигурация GPT-2", "Имя оценки", "Валидация · 200"],
+        [
+            [title, key, score(extra[key])]
+            for key, title in [
+                ("var9_base", "KL 0,05, LR 0,00002, прогрев 2"),
+                ("var9_top2", "Обновлять только два верхних блока и финальную нормализацию"),
+                ("var9_warm0", "Без прогрева критика"),
+                ("var9_lr5", "LR 0,00005"),
+                ("var9_nokl", "Без KL-штрафа, LR 0,00002, прогрев 2"),
+                ("var10_hard", "Без KL, чаще сложные цели"),
+                ("var10_act", "Без KL, PPO по токенам действия"),
+                ("var10_hardact", "Сложные цели и PPO по действию"),
+                ("var10_hardact_dp", "То же и штраф 0,5 за смерть"),
+                ("var10_hardact_lr", "Сложные цели и PPO по действию, LR 0,0001"),
+            ]
+        ],
+    )
+    fields["errors"] = "".join(
+        f"<details><summary>Seed {r['seed']}, t = {r['t']}</summary>"
+        f"<pre>{escape(r['input'])}</pre><pre>{escape(r['response'])}</pre></details>"
+        for r in read("results/dataset_gptoss_sample.json")
+        if r["seed"] in (20569, 20534, 20274)
+    )
+    fields["prompt"] = escape((ROOT / "results/prompt.txt").read_text())
+    output = Template((ROOT / "scripts/report_template.html").read_text()).substitute(fields)
+    (ROOT / "report.html").write_text("\n".join(line.rstrip() for line in output.splitlines()) + "\n")
+
+
+if __name__ == "__main__":
+    main()
