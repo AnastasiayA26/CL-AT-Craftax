@@ -126,10 +126,29 @@ def check_sampling(rows):
     print(f"Sampling: {len(trials)} evaluations, {overlap} cross-checked against the main tables.")
 
 
+def check_teacher_progress(rows):
+    # Intermediate achievements on the same twelve maps with a long goal.
+    targets = {"make_stone_pickaxe", "collect_iron"}
+    progress = ("COLLECT_WOOD", "PLACE_TABLE", "COLLECT_STONE")
+    maps = []
+    for run, counts, solved in (
+        ("zero_shot_v2_qwen3_8b", (12, 3, 2), (0, 0)),
+        ("zero_shot_v2_gptoss20b_low", (12, 12, 9), (5, 3)),
+    ):
+        games = [g for g in rows[run].values() if g["goal"] in targets]
+        maps.append({(g["seed"], g["goal"]) for g in games})
+        badges = Counter(a for game in games for a in set(game["achievements"].split("|")))
+        check(tuple(badges[a] for a in progress) == counts, run)
+        wins = Counter(g["goal"] for g in games if g["success"] == "1")
+        check((wins["make_stone_pickaxe"], wins["collect_iron"]) == solved, run)
+    check(len(maps[0]) == 12 and maps[0] == maps[1], "teacher long-goal maps")
+
+
 def main():
     check_links()
     rows = outcomes()
     check_sampling(rows)
+    check_teacher_progress(rows)
     data = read("results/metrics.json")
     checked = set()
 
