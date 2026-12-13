@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 424" width="900" height="424" role="img">
+<title>Как менялась ошибка на данных GPT-OSS</title><desc>Обучение усреднено по записанным батчам, валидация измерена в конце эпохи. Лучшие веса второго этапа выбраны на 15-й и 16-й эпохах.</desc>
+<rect x="0" y="0" width="900.000" height="424" rx="12" fill="#f5f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="36" text-anchor="start" font-size="23" font-weight="700" fill="#14363c">Как менялась ошибка на данных GPT-OSS</text>
+<text x="24" y="65" text-anchor="start" font-size="17" font-weight="400" fill="#456069">Средняя ошибка предсказания ответа по эпохам. У каждой модели своя шкала.</text>
+<text x="24" y="98" text-anchor="start" font-size="17" font-weight="700" fill="#375f95">●  Обучение</text>
+<text x="207" y="98" text-anchor="start" font-size="17" font-weight="700" fill="#007766">■  Валидация</text>
+<text x="420" y="98" text-anchor="start" font-size="16" font-weight="400" fill="#456069">Кольцо отмечает минимум на каждом этапе</text>
+<text x="38" y="137" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">GPT-2   /   ошибка на BPE-токен</text>
+<rect x="74" y="337.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="342.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0</text>
+<rect x="74" y="293.25" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="298.25" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,3</text>
+<rect x="74" y="249.5" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="254.5" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,6</text>
+<rect x="74" y="205.75" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="210.75" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,9</text>
+<rect x="74" y="162.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="167.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">1,2</text>
+<line x1="236.0" x2="236.0" y1="162" y2="337" stroke="#859b9e" stroke-dasharray="4 4"/>
+<text x="74.0" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">1</text>
+<text x="138.8" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">4</text>
+<text x="225.2" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">8</text>
+<text x="311.6" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">12</text>
+<text x="398.0" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">16</text>
+<polyline points="74.00,164.31 95.60,216.16 117.20,231.17 138.80,237.31 160.40,243.65 182.00,253.94 203.60,260.43 225.20,265.13 246.80,235.78 268.40,239.54 290.00,244.04 311.60,247.63 333.20,256.71 354.80,262.18 376.40,268.76 398.00,274.33" stroke="#375f95" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="74.0" cy="164.31357424591596" r="3.3" fill="#375f95"/>
+<circle cx="95.6" cy="216.15844740107272" r="3.3" fill="#375f95"/>
+<circle cx="117.2" cy="231.16587242634043" r="3.3" fill="#375f95"/>
+<circle cx="138.8" cy="237.30960920147407" r="3.3" fill="#375f95"/>
+<circle cx="160.4" cy="243.64736158068075" r="3.3" fill="#375f95"/>
+<circle cx="182.0" cy="253.9427494231898" r="3.3" fill="#375f95"/>
+<circle cx="203.6" cy="260.4267753203335" r="3.3" fill="#375f95"/>
+<circle cx="225.2" cy="265.1251347528245" r="3.3" fill="#375f95"/>
+<circle cx="246.8" cy="235.78365934754794" r="3.3" fill="#375f95"/>
+<circle cx="268.4" cy="239.54268023925712" r="3.3" fill="#375f95"/>
+<circle cx="290.0" cy="244.03556084501668" r="3.3" fill="#375f95"/>
+<circle cx="311.6" cy="247.62690453747143" r="3.3" fill="#375f95"/>
+<circle cx="333.2" cy="256.71049721370326" r="3.3" fill="#375f95"/>
+<circle cx="354.8" cy="262.1833820882707" r="3.3" fill="#375f95"/>
+<circle cx="376.4" cy="268.76008683611764" r="3.3" fill="#375f95"/>
+<circle cx="398.0" cy="274.3318993080503" r="3.3" fill="#375f95"/>
+<polyline points="74.00,213.02 95.60,227.21 117.20,233.73 138.80,239.40 160.40,244.09 182.00,247.59 203.60,249.46 225.20,249.81 246.80,233.73 268.40,238.11 290.00,241.64 311.60,244.39 333.20,247.70 354.80,250.04 376.40,251.24 398.00,250.42" stroke="#007766" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="71.0" y="210.02126774307703" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="92.6" y="224.21345780601007" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="114.2" y="230.73118455944478" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="135.8" y="236.39982227809702" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="157.4" y="241.09166618161245" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="179.0" y="244.58914348308525" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="200.6" y="246.46256722024265" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="222.2" y="246.8127392436972" width="6.000" height="6" rx="0" fill="#007766"/>
+<circle cx="225.2" cy="249.8127392436972" r="7" stroke="#007766" fill="none" stroke-width="2"/>
+<rect x="243.8" y="230.73280684799116" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="265.4" y="235.1059296004974" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="287.0" y="238.63971442030197" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="308.6" y="241.38902628596344" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="330.2" y="244.69969383918374" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="351.8" y="247.0440570703679" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="373.4" y="248.23676825298097" width="6.000" height="6" rx="0" fill="#007766"/>
+<circle cx="376.4" cy="251.23676825298097" r="7" stroke="#007766" fill="none" stroke-width="2"/>
+<rect x="395.0" y="247.42007036343676" width="6.000" height="6" rx="0" fill="#007766"/>
+<text x="486" y="137" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">Гибрид   /   ошибка на байт</text>
+<rect x="522" y="337.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="342.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0</text>
+<rect x="522" y="293.25" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="298.25" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,1</text>
+<rect x="522" y="249.5" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="254.5" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,2</text>
+<rect x="522" y="205.75" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="210.75" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,3</text>
+<rect x="522" y="162.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="167.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,4</text>
+<line x1="684.0" x2="684.0" y1="162" y2="337" stroke="#859b9e" stroke-dasharray="4 4"/>
+<text x="522.0" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">1</text>
+<text x="586.8" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">4</text>
+<text x="673.2" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">8</text>
+<text x="759.6" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">12</text>
+<text x="846.0" y="360" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">16</text>
+<polyline points="522.00,173.07 543.60,236.06 565.20,249.32 586.80,254.05 608.40,258.80 630.00,266.65 651.60,270.86 673.20,274.79 694.80,253.43 716.40,257.00 738.00,260.22 759.60,263.24 781.20,269.99 802.80,274.14 824.40,278.68 846.00,282.12" stroke="#375f95" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="522.0" cy="173.07341449421185" r="3.3" fill="#375f95"/>
+<circle cx="543.6" cy="236.05721004694126" r="3.3" fill="#375f95"/>
+<circle cx="565.2" cy="249.32211016259103" r="3.3" fill="#375f95"/>
+<circle cx="586.8" cy="254.05325924648116" r="3.3" fill="#375f95"/>
+<circle cx="608.4" cy="258.8031551759198" r="3.3" fill="#375f95"/>
+<circle cx="630.0" cy="266.6504928587148" r="3.3" fill="#375f95"/>
+<circle cx="651.6" cy="270.8603259573849" r="3.3" fill="#375f95"/>
+<circle cx="673.2" cy="274.78543395455927" r="3.3" fill="#375f95"/>
+<circle cx="694.8" cy="253.4321292908146" r="3.3" fill="#375f95"/>
+<circle cx="716.4" cy="257.0018460575778" r="3.3" fill="#375f95"/>
+<circle cx="738.0" cy="260.21958956923686" r="3.3" fill="#375f95"/>
+<circle cx="759.6" cy="263.239723751608" r="3.3" fill="#375f95"/>
+<circle cx="781.2" cy="269.990936711782" r="3.3" fill="#375f95"/>
+<circle cx="802.8" cy="274.1443380189773" r="3.3" fill="#375f95"/>
+<circle cx="824.4" cy="278.6788992261127" r="3.3" fill="#375f95"/>
+<circle cx="846.0" cy="282.12375437905297" r="3.3" fill="#375f95"/>
+<polyline points="522.00,233.16 543.60,245.30 565.20,252.82 586.80,257.37 608.40,261.40 630.00,264.91 651.60,266.93 673.20,267.67 694.80,253.99 716.40,257.07 738.00,260.75 759.60,263.45 781.20,266.35 802.80,269.21 824.40,270.71 846.00,270.76" stroke="#007766" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="519.0" y="230.1643577529528" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="540.6" y="242.30406336078107" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="562.2" y="249.81867460589916" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="583.8" y="254.36749540973966" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="605.4" y="258.3967064697974" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="627.0" y="261.90622831569215" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="648.6" y="263.93364561968053" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="670.2" y="264.67468931458103" width="6.000" height="6" rx="0" fill="#007766"/>
+<circle cx="673.2" cy="267.67468931458103" r="7" stroke="#007766" fill="none" stroke-width="2"/>
+<rect x="691.8" y="250.98650981689366" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="713.4" y="254.0666480126401" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="735.0" y="257.7510342918598" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="756.6" y="260.4518516048932" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="778.2" y="263.3484931198743" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="799.8" y="266.2145916819096" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="821.4" y="267.7098307166689" width="6.000" height="6" rx="0" fill="#007766"/>
+<rect x="843.0" y="267.75528566003703" width="6.000" height="6" rx="0" fill="#007766"/>
+<circle cx="846.0" cy="270.75528566003703" r="7" stroke="#007766" fill="none" stroke-width="2"/>
+<text x="24" y="401" text-anchor="start" font-size="16" font-weight="400" fill="#456069">Эпохи 1–8 и 9–16. После восьмой эпохи я заново запустила оптимизатор.</text>
+</g></svg>

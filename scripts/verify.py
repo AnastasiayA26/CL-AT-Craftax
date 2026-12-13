@@ -1,16 +1,18 @@
 """Check the published numbers against per-episode CSVs and training logs, offline."""
 
-from collections import Counter, defaultdict
 import csv
-from html.parser import HTMLParser
+import hashlib
 import json
-from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urlsplit
 
-from audit import FINAL, QWEN, EARLY, GOAL_IDS
+from audit import EARLY, FINAL, GOAL_IDS, QWEN
 from sampling import GOALS, load_trials
+from trace_boundaries import example
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,7 +48,7 @@ def check_links():
     page.feed((ROOT / "report.html").read_text())
     check(page.tables >= 20, "report tables")
     md = (ROOT / "REPORT.md").read_text()
-    check(len(re.findall(r"^\|(?:---\|)+$", md, re.M)) == page.tables, "Markdown tables")
+    check(len(re.findall(r"^\|(?:---\|)+$", md, re.MULTILINE)) == page.tables, "Markdown tables")
     check(md.count("<details") == md.count("</details>") and "</pre>" not in md, "Markdown sections")
     check(md.count("```text") == (ROOT / "report.html").read_text().count("<pre>"), "Markdown examples")
     for path, n in [("ppo/comparison", 6), ("zero_shot/achievements", 67), ("zero_shot/qwen", 67)]:
@@ -101,6 +103,60 @@ def outcomes():
     return rows
 
 
+def check_figures(data):
+    html = (ROOT / "report.html").read_text()
+    md = (ROOT / "REPORT.md").read_text()
+    for path in (
+        "qwen/token-boundaries",
+        "pretraining/tokens",
+        "pretraining/loss",
+        "ppo/diagnostics",
+        "ppo/hybrid-goals",
+    ):
+        file = f"results/{path}.svg"
+        svg = (ROOT / file).read_text().strip()
+        check(file in md and svg in html and ET.fromstring(svg).find("{*}desc") is not None, file)
+    prompt, answer = example(data)
+    text = prompt + answer
+    trace = read("results/qwen/boundaries.json")
+    check(
+        trace["seed"] == data["example"]["seed"]
+        and trace["sha256"] == hashlib.sha256(text.encode()).hexdigest(),
+        "trace source",
+    )
+    check((trace["prompt_bytes"], trace["answer_bytes"]) == (len(prompt), len(answer)), "trace lengths")
+    rows = prompt.splitlines(keepends=True)
+    grid = list(range(len("".join(rows[:4])), len("".join(rows[:13]))))
+    check(len(grid) == 108, "grid bytes")
+    for key, counts in [
+        ("gpt2-pre.pt", (330, 51)),
+        ("hnet-pre.pt", (358, 44)),
+        ("hybrid-pre.pt", (360, 48)),
+    ]:
+        record = trace["models"][key]
+        starts = record["starts"]
+        check(starts == sorted(set(starts)) and starts[0] == 0 and starts[-1] < len(text), key)
+        check(record["forced"] == ([] if key == "gpt2-pre.pt" else grid), key)
+        check(set(record["forced"]) <= set(starts), key)
+        check(
+            (record["prompt_units"], record["answer_units"])
+            == counts
+            == (sum(i < len(prompt) for i in starts), sum(i >= len(prompt) for i in starts)),
+            key,
+        )
+    start = prompt.index(".....@...._")
+    check(
+        [i - start for i in trace["models"]["gpt2-pre.pt"]["starts"] if start <= i < start + 11]
+        == [0, 10],
+        "map BPE",
+    )
+    for name in ("GPT-2", "H-Net", "Hybrid"):
+        rows = data["qwen_early"].get(name, data["qwen"][name])
+        check([r["n"] for r in rows] == [30, 100], name)
+    check("200 карт" in md and "155/200" in md and "144/200" in md, "validation explanation")
+    print("Verified five new figures, validation results and three boundary traces.")
+
+
 def check_sampling(rows):
     trials = load_trials()
     check(list(GOALS) == list(GOAL_IDS), "sampling goal order")
@@ -150,6 +206,7 @@ def main():
     check_sampling(rows)
     check_teacher_progress(rows)
     data = read("results/metrics.json")
+    check_figures(data)
     checked = set()
 
     def compare(run, metrics, seeds=None):

@@ -2,11 +2,13 @@
 
 import json
 from html import escape
+from math import comb
 from pathlib import Path
 from string import Template
 
-from sampling import FILTERS, load_trials
+from report_figures import render
 from report_views import charts, flow, github_view, update_table, write_summary
+from sampling import FILTERS, load_trials
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -140,6 +142,36 @@ def ppo_table():
     )
 
 
+def paired_p(positive, negative):
+    """Two-sided exact McNemar test, conditional on discordant pairs."""
+    n = positive + negative
+    if n == 0:
+        return 1.0
+    return min(1.0, 2 * sum(comb(n, k) for k in range(min(positive, negative) + 1)) / 2**n)
+
+
+def validation_rows(studies):
+    rows = [["Ученик", "8 эпох", "После двух этапов", "После PPO", "Δ от PPO"]]
+    for label, base, first, final in [
+        ("GPT-2", "GPT-2", "varf_gpt2_f", "GPT-2 + PPO"),
+        ("Гибрид", "Hybrid", "varf_hybrid_f_grid", "Hybrid + PPO"),
+        ("Гибрид с ratio loss", "Hybrid", "varf_hybrid_f_grid", "Hybrid + PPO + ratio"),
+    ]:
+        pre = studies["students"][base][0]
+        post = studies["students"][final][0]
+        start = studies["additional"][first]
+        assert start["n"] == pre["n"] == post["n"] == 200
+        change = len(post["wins"]) - len(pre["wins"])
+        rows.append(
+            [
+                label,
+                *[score(x) for x in (start, pre, post)],
+                f"{change / 2:+.1f} п.п.".replace(".", ",", 1),
+            ]
+        )
+    return rows
+
+
 def compare_pairs(series):
     rows = []
     for a, b in [
@@ -151,6 +183,7 @@ def compare_pairs(series):
     ]:
         first = set(series[a][2]["wins"])
         last = set(series[b][2]["wins"])
+        prob = paired_p(len(last - first), len(first - last))
         rows.append(
             [
                 a + " → " + b,
@@ -159,10 +192,11 @@ def compare_pairs(series):
                 len(first & last),
                 100 - len(first | last),
                 f"{len(last) - len(first):+d}",
+                decimal(prob, 6 if prob < 0.001 else 3),
             ]
         )
     return table(
-        ["Переход", "Выиграли новую", "Потеряли победу", "Обе выиграли", "Обе проиграли", "Δ, п.п."],
+        ["Переход", "Новые победы", "Потери", "Обе выиграли", "Обе проиграли", "Δ, п.п.", "p"],
         rows,
     )
 
@@ -171,7 +205,10 @@ def sequence_table(students):
     rows = []
     for name, series in students.items():
         d = series[-2]
-        avg = lambda k: decimal(d[k] / d["steps"]) if d.get(k) else "—"
+
+        def avg(k, record=d):
+            return decimal(record[k] / record["steps"]) if record.get(k) else "—"
+
         rows.append(
             [
                 name,
@@ -203,7 +240,10 @@ def alignment(students):
     rows = []
     for name, series in students.items():
         a, b = series[-2:]
-        total = lambda k: a.get(k, 0) + b.get(k, 0)
+
+        def total(k, first=a, second=b):
+            return first.get(k, 0) + second.get(k, 0)
+
         rows.append(
             [
                 name,
@@ -234,7 +274,7 @@ def main():
     zs = teachers["zero_shot_v2_gptoss20b_low"]
     collected = teachers["dataset_gptoss"]
     achievements = data["achievements"]
-    fields = {}
+    fields = render(data)
     counts = [
         read(f"results/collection/{name}_filter.json")["kept_train"] for name in ("gptoss", "qwen")
     ]
@@ -242,6 +282,30 @@ def main():
     for key, rows in zip(("overview", "stages", "deltas"), tables):
         fields[key] = table(rows[0], rows[1:])
     write_summary(tables)
+    validation = validation_rows(data)
+    update_table("README.md", "validation", validation)
+    fields["validation"] = table(validation[0], validation[1:])
+    early = {"GPT-2": data["qwen"]["GPT-2"], **data["qwen_early"]}
+    fields["q_start"] = table(
+        ["Ученик", "Параметров", "Обновлений", "30 карт", "100 карт", "Каменная кирка", "Железо"],
+        [
+            [
+                label,
+                integer(info["params_total"]),
+                integer(info["updates"]),
+                score(small),
+                score(large),
+                *[f"{g[0]}/{g[1]}" for g in large["goals"][-2:]],
+            ]
+            for label, key, run in [
+                ("GPT-2", "GPT-2", "gpt2_v2"),
+                ("H-Net", "H-Net", "hnet_v2"),
+                ("Гибрид", "Hybrid", "hybrid_v2"),
+            ]
+            for small, large in [early[key]]
+            for info in [read("results/pretraining/training.json")[run]]
+        ],
+    )
     charts(data)
     fields["scores"] = comparison(studies)
     fields["paired"] = compare_pairs(studies)

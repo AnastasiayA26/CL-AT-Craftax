@@ -1,8 +1,8 @@
 """Generate the GitHub reading view, charts and README from the same data as the offline report."""
 
+import re
 from html import escape, unescape
 from pathlib import Path
-import re
 
 ROOT = Path(__file__).resolve().parents[1]
 CHART = "results/ppo/comparison.svg"
@@ -88,7 +88,7 @@ def flow(data, counts):
                 continue
             before, post = group[key], group[after]
 
-            def pair(i):
+            def pair(i, before=before, post=post):
                 assert before[i]["n"] == post[i]["n"]
                 return f"{wins(before[i])} → {wins(post[i])}"
 
@@ -193,55 +193,62 @@ def badge_chart(names, zero, corpus, path, model):
 def github_view(html):
     """Preserve text, tables and disclosure widgets. Replace CSS-dependent bars with SVG."""
     body = html.split("<body>")[1].split("</body>")[0]
-    body = re.sub(r"<nav>.*?</nav>", "", body, flags=re.S)
+    body = re.sub(r"<nav>.*?</nav>", "", body, flags=re.DOTALL)
     body = re.sub(r'<div class="kicker">.*?</div>', "", body)
+    body = re.sub(
+        r'<figure data-file="([^"]+)" data-alt="([^"]+)" class="plot">.*?</figure>',
+        lambda m: f"\n\n![{m[2]}]({m[1]})\n\n",
+        body,
+        flags=re.DOTALL,
+    )
     body = re.sub(
         r"<figure>.*?</figure>",
         f"\n\n![Успех до и после PPO на 100 картах]({CHART})\n\n",
         body,
-        flags=re.S,
+        flags=re.DOTALL,
     )
     body = re.sub(
         r'<div class="scroll" data-series="qwen"><div class="ach">.*?</details>',
         "\n\n![67 достижений Qwen](results/zero_shot/qwen.svg)\n\n</details>",
         body,
-        flags=re.S,
+        flags=re.DOTALL,
     )
     body = re.sub(
         r'<div class="scroll"><div class="ach">.*?</details>',
         f"\n\n![Все 67 достижений и их частоты]({BADGES})\n\n</details>",
         body,
-        flags=re.S,
+        flags=re.DOTALL,
     )
+    body = body.replace('<h3 id="validation">', "<h3>")
     body = re.sub(r"</?(?:main|header|footer|section)\b[^>]*>", "\n", body)
-    body = re.sub(r'<div class="scroll">(<table>.*?</table>)</div>', r"\1", body, flags=re.S)
+    body = re.sub(r'<div class="scroll">(<table>.*?</table>)</div>', r"\1", body, flags=re.DOTALL)
     body = re.sub(r'<div class="call">(.*?)</div>', r"\n\n> \1\n\n", body)
     body = re.sub(
         r"<h([1-4])>(.*?)</h\1>", lambda m: "\n\n" + "#" * int(m[1]) + " " + m[2] + "\n\n", body
     )
-    body = re.sub(r"<p\b[^>]*>(.*?)</p>", r"\n\n\1\n\n", body, flags=re.S)
+    body = re.sub(r"<p\b[^>]*>(.*?)</p>", r"\n\n\1\n\n", body, flags=re.DOTALL)
     body = re.sub(
         r"<pre>(.*?)</pre>",
         lambda m: "\n\n```text\n" + unescape(m[1]).strip("\n") + "\n```\n\n",
         body,
-        flags=re.S,
+        flags=re.DOTALL,
     )
     body = re.sub(
         r"(<details(?: open)?><summary>.*?</summary>|</details>|<[uo]l>.*?</[uo]l>)",
         r"\n\n\1\n\n",
         body,
-        flags=re.S,
+        flags=re.DOTALL,
     )
 
     def convert_table(m):
         rows = []
-        for line in re.findall(r"<tr>(.*?)</tr>", m[0], flags=re.S):
-            cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", line, flags=re.S)
+        for line in re.findall(r"<tr>(.*?)</tr>", m[0], flags=re.DOTALL):
+            cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", line, flags=re.DOTALL)
             rows.append("| " + " | ".join(x.replace("|", "&#124;") for x in cells) + " |")
         rows.insert(1, "|" + "---|" * len(cells))
         return "\n\n" + "\n".join(rows) + "\n\n"
 
-    body = re.sub(r"<table>.*?</table>", convert_table, body, flags=re.S)
+    body = re.sub(r"<table>.*?</table>", convert_table, body, flags=re.DOTALL)
     body = re.sub(r'<a href="([^"]+)">(.*?)</a>', r"[\2](\1)", body)
     body = body.replace(
         "Все графики и таблицы встроены в этот файл.",

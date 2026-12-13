@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 393" width="900" height="393" role="img">
+<title>Как менялись критик и сжатие у гибрида</title><desc>Сравнение двух вариантов PPO на данных GPT-OSS. Данные о сжатии доступны с третьего обновления.</desc>
+<rect x="0" y="0" width="900.000" height="393" rx="12" fill="#f5f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="36" text-anchor="start" font-size="23" font-weight="700" fill="#14363c">Как менялись критик и сжатие у гибрида</text>
+<text x="24" y="65" text-anchor="start" font-size="17" font-weight="700" fill="#007766">●  Обычный PPO</text>
+<text x="262" y="65" text-anchor="start" font-size="17" font-weight="700" fill="#a74b29">■  PPO с ratio loss</text>
+<text x="541" y="65" text-anchor="start" font-size="17" font-weight="400" fill="#456069">14 обновлений по 16 384 шага</text>
+<text x="38" y="107" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">Доля объяснённой дисперсии критика</text>
+<rect x="74" y="307.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="312.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0</text>
+<rect x="74" y="257.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="262.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,2</text>
+<rect x="74" y="207.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="212.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,4</text>
+<rect x="74" y="157.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="65" y="162.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">0,6</text>
+<line x1="111.38461538461539" x2="111.38461538461539" y1="132" y2="307" stroke="#859b9e" stroke-dasharray="4 4"/>
+<text x="74.0" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">1</text>
+<text x="123.84615384615384" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">3</text>
+<text x="198.6153846153846" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">6</text>
+<text x="298.3076923076923" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">10</text>
+<text x="398.0" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">14</text>
+<polyline points="74.00,307.00 98.92,211.89 123.85,192.99 148.77,205.03 173.69,190.31 198.62,175.40 223.54,177.09 248.46,158.20 273.38,173.96 298.31,173.91 323.23,168.27 348.15,167.28 373.08,177.54 398.00,171.55" stroke="#007766" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="74.0" cy="306.9999800413807" r="3.3" fill="#007766"/>
+<circle cx="98.92307692307692" cy="211.88609390004154" r="3.3" fill="#007766"/>
+<circle cx="123.84615384615384" cy="192.99219794353417" r="3.3" fill="#007766"/>
+<circle cx="148.76923076923077" cy="205.03464713222934" r="3.3" fill="#007766"/>
+<circle cx="173.69230769230768" cy="190.31443474819702" r="3.3" fill="#007766"/>
+<circle cx="198.6153846153846" cy="175.40428982314745" r="3.3" fill="#007766"/>
+<circle cx="223.53846153846155" cy="177.09259577589597" r="3.3" fill="#007766"/>
+<circle cx="248.46153846153845" cy="158.2034760361257" r="3.3" fill="#007766"/>
+<circle cx="273.38461538461536" cy="173.9598700886543" r="3.3" fill="#007766"/>
+<circle cx="298.3076923076923" cy="173.91231593571771" r="3.3" fill="#007766"/>
+<circle cx="323.2307692307692" cy="168.26514920773187" r="3.3" fill="#007766"/>
+<circle cx="348.15384615384613" cy="167.27900996371795" r="3.3" fill="#007766"/>
+<circle cx="373.0769230769231" cy="177.54053333198823" r="3.3" fill="#007766"/>
+<circle cx="398.0" cy="171.54651815869065" r="3.3" fill="#007766"/>
+<polyline points="74.00,307.00 98.92,211.89 123.85,192.99 148.77,195.40 173.69,185.29 198.62,167.09 223.54,196.53 248.46,183.33 273.38,179.03 298.31,171.34 323.23,181.48 348.15,172.83 373.08,159.78 398.00,173.66" stroke="#a74b29" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="71.0" y="303.9999800413807" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="95.92307692307692" y="208.88609390004154" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="120.84615384615384" y="189.99219794353417" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="145.76923076923077" y="192.40291336548808" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="170.69230769230768" y="182.292018718323" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="195.6153846153846" y="164.09369544348678" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="220.53846153846155" y="193.53406170361586" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="245.46153846153845" y="180.33493840961694" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="270.38461538461536" y="176.03479904910745" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="295.3076923076923" y="168.33989722487718" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="320.2307692307692" y="178.48415022042124" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="345.15384615384613" y="169.8349794067283" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="370.0769230769231" y="156.7791635950782" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="395.0" y="170.65790089032225" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<text x="486" y="107" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">Байт на чанк</text>
+<rect x="522" y="307.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="312.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">3,15</text>
+<rect x="522" y="248.66666666666632" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="253.66666666666632" text-anchor="end" font-size="14" font-weight="400" fill="#456069">3,2</text>
+<rect x="522" y="190.33333333333314" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="195.33333333333314" text-anchor="end" font-size="14" font-weight="400" fill="#456069">3,25</text>
+<rect x="522" y="132.0" width="324.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="513" y="137.0" text-anchor="end" font-size="14" font-weight="400" fill="#456069">3,3</text>
+<line x1="559.3846153846154" x2="559.3846153846154" y1="132" y2="307" stroke="#859b9e" stroke-dasharray="4 4"/>
+<text x="522.0" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">1</text>
+<text x="571.8461538461538" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">3</text>
+<text x="646.6153846153846" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">6</text>
+<text x="746.3076923076924" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">10</text>
+<text x="846.0" y="330" text-anchor="middle" font-size="14" font-weight="400" fill="#456069">14</text>
+<polyline points="571.85,214.70 596.77,221.06 621.69,223.92 646.62,238.18 671.54,243.30 696.46,242.94 721.38,245.41 746.31,265.31 771.23,258.65 796.15,253.92 821.08,257.90 846.00,250.25" stroke="#007766" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="571.8461538461538" cy="214.69794234268662" r="3.3" fill="#007766"/>
+<circle cx="596.7692307692307" cy="221.05845004871162" r="3.3" fill="#007766"/>
+<circle cx="621.6923076923077" cy="223.92438208653266" r="3.3" fill="#007766"/>
+<circle cx="646.6153846153846" cy="238.18478711112385" r="3.3" fill="#007766"/>
+<circle cx="671.5384615384615" cy="243.30058619310134" r="3.3" fill="#007766"/>
+<circle cx="696.4615384615385" cy="242.93724913274235" r="3.3" fill="#007766"/>
+<circle cx="721.3846153846154" cy="245.4056007567171" r="3.3" fill="#007766"/>
+<circle cx="746.3076923076924" cy="265.3093587735977" r="3.3" fill="#007766"/>
+<circle cx="771.2307692307693" cy="258.64626262655156" r="3.3" fill="#007766"/>
+<circle cx="796.1538461538462" cy="253.9194409146438" r="3.3" fill="#007766"/>
+<circle cx="821.0769230769231" cy="257.8970111608504" r="3.3" fill="#007766"/>
+<circle cx="846.0" cy="250.251362935795" r="3.3" fill="#007766"/>
+<polyline points="571.85,214.29 596.77,217.76 621.69,211.29 646.62,234.01 671.54,236.07 696.46,228.99 721.38,223.73 746.31,234.23 771.23,248.70 796.15,241.25 821.08,235.96 846.00,218.13" stroke="#a74b29" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="568.8461538461538" y="211.28580863603065" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="593.7692307692307" y="214.7567269355057" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="618.6923076923077" y="208.28722687841687" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="643.6153846153846" y="231.00885214144347" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="668.5384615384615" y="233.07498523903377" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="693.4615384615385" y="225.99446317390522" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="718.3846153846154" y="220.73468634641404" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="743.3076923076924" y="231.23427986687346" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="768.2307692307693" y="245.70017129314738" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="793.1538461538462" y="238.25082790975756" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="818.0769230769231" y="232.957927818798" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<rect x="843.0" y="215.12685183373574" width="6.000" height="6" rx="0" fill="#a74b29"/>
+<text x="24" y="369" text-anchor="start" font-size="16" font-weight="400" fill="#456069">Первые два обновления обучали только критика. Размер чанков в них не измерялся.</text>
+</g></svg>

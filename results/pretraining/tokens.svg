@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" width="900" height="425" role="img">
+<title>Длина последовательности для центральной сети до PPO</title><desc>Раздельная шкала для входа и ответа. Показаны средние по игровым ходам в каждой серии.</desc>
+<rect x="0" y="0" width="900.000" height="425" rx="12" fill="#f5f8f7"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="36" text-anchor="start" font-size="23" font-weight="700" fill="#14363c">Длина последовательности для центральной сети до PPO</text>
+<text x="24" y="63" text-anchor="start" font-size="17" font-weight="400" fill="#456069">На один ход в 30 играх. Для GPT-2 считаю BPE-токены, для остальных моделей — чанки.</text>
+<text x="240" y="101" text-anchor="start" font-size="17" font-weight="700" fill="#14363c">Вход</text>
+<text x="565" y="101" text-anchor="start" font-size="17" font-weight="700" fill="#14363c">Ответ</text>
+<rect x="24" y="117" width="852.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="24" y="141" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">Qwen</text>
+<text x="24" y="170" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">GPT-2</text>
+<rect x="240" y="157" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="240" y="157" width="182.233" height="14" rx="4" fill="#375f95"/>
+<text x="530" y="170" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">322,5</text>
+<rect x="565" y="157" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="565" y="157" width="155.174" height="14" rx="4" fill="#375f95"/>
+<text x="855" y="170" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">48,1</text>
+<text x="24" y="204" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">H-Net</text>
+<rect x="240" y="191" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="240" y="191" width="206.205" height="14" rx="4" fill="#007766"/>
+<text x="530" y="204" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">365,0</text>
+<rect x="565" y="191" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="565" y="191" width="174.646" height="14" rx="4" fill="#007766"/>
+<text x="855" y="204" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">54,1</text>
+<text x="24" y="238" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">Гибрид</text>
+<rect x="240" y="225" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="240" y="225" width="208.756" height="14" rx="4" fill="#007766"/>
+<text x="530" y="238" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">369,5</text>
+<rect x="565" y="225" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="565" y="225" width="164.750" height="14" rx="4" fill="#007766"/>
+<text x="855" y="238" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">51,0</text>
+<rect x="24" y="267" width="852.000" height="1" rx="0" fill="#d7e3e3"/>
+<text x="24" y="291" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">GPT-OSS</text>
+<text x="24" y="320" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">GPT-2</text>
+<rect x="240" y="307" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="240" y="307" width="184.933" height="14" rx="4" fill="#375f95"/>
+<text x="530" y="320" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">327,3</text>
+<rect x="565" y="307" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="565" y="307" width="196.996" height="14" rx="4" fill="#375f95"/>
+<text x="855" y="320" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">61,0</text>
+<text x="24" y="354" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">Гибрид</text>
+<rect x="240" y="341" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="240" y="341" width="209.160" height="14" rx="4" fill="#007766"/>
+<text x="530" y="354" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">370,2</text>
+<rect x="565" y="341" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
+<rect x="565" y="341" width="183.257" height="14" rx="4" fill="#007766"/>
+<text x="855" y="354" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">56,8</text>
+<text x="24" y="401" text-anchor="start" font-size="16" font-weight="400" fill="#456069">Шкала входа 0–400 позиций, ответа 0–70. Байты и суммарные длины приведены в таблицах.</text>
+</g></svg>
