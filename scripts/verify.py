@@ -267,11 +267,10 @@ def main():
         and data["example"]["input"].splitlines()[6][5] == "T",
         "map geometry",
     )
-    check(
-        "H-Net"
-        not in (ROOT / "REPORT.md").read_text().split("## 6. Где гибрид")[1].split("## 7. Стало")[0],
-        "GPT-OSS policy selection",
-    )
+    report = (ROOT / "REPORT.md").read_text()
+    results = re.search(r"^## 6\. .*?^## 7\. ", report, re.MULTILINE | re.DOTALL)
+    check(results is not None, "GPT-OSS results section")
+    check("H-Net" not in results[0], "GPT-OSS policy selection")
     prompts = {
         p.stem: json.loads(p.read_text()).get("system_prompt")
         for p in (ROOT / "configs/teachers").glob("*.json")
