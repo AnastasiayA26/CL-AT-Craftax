@@ -13,6 +13,8 @@
 
 Файлы с входами и целями для обучения можно восстановить через `prepare` и `prepare-qwen`. Контрольные количества строк приведены для [GPT-OSS](data_f/stats.json) и [Qwen](data_v2/stats.json). Промпты и настройки zero-shot сохранены для [GPT-OSS v1](runs/zero_shot_gptoss20b_low/config.json), [GPT-OSS v2](runs/zero_shot_v2_gptoss20b_low/config.json), [Qwen v1](runs/zero_shot/config.json) и [Qwen v2](runs/zero_shot_v2_qwen3_8b/config.json).
 
+После подготовки обоих корпусов можно сверить все шесть JSONL и оба словаря с [контрольными суммами серверных файлов](results/prepared.sha256). Для этого выполните из корня проекта `(cd reproduction && shasum -a 256 -c ../results/prepared.sha256)`. Сводка Qwen при повторной сборке дополнена пятью счётчиками обучающих эпизодов по целям, по 160 на каждую.
+
 ## Основное сравнение
 
 [Репозиторий моделей](https://huggingface.co/fansic04/craftax-cl-at-policies/tree/main) содержит три итоговые политики после предобучения и три после PPO. Файлы `best.pt` выбраны по валидационной потере ответа. Файлы `final.pt` соответствуют 14-му обновлению PPO. Веса учителей и промежуточные сохранения не входят в этот выпуск.
