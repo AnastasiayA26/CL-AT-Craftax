@@ -96,17 +96,18 @@ def flow(data, counts):
     return teacher, stages, changes
 
 
+def update_table(path, slug, rows):
+    start, end = f"<!-- {slug} -->", f"<!-- /{slug} -->"
+    before, tail = (ROOT / path).read_text().split(start)
+    _, after = tail.split(end)
+    lines = ["| " + " | ".join(row) + " |" for row in rows]
+    lines.insert(1, "|" + "---|" * len(rows[0]))
+    (ROOT / path).write_text(before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after)
+
+
 def write_summary(tables):
-    path = ROOT / "README.md"
-    text = path.read_text()
-    for slug, rows in zip(("teachers", "stages", "changes"), tables):
-        start, end = f"<!-- {slug} -->", f"<!-- /{slug} -->"
-        before, tail = text.split(start)
-        _, after = tail.split(end)
-        lines = ["| " + " | ".join(row) + " |" for row in rows]
-        lines.insert(1, "|" + "---|" * len(rows[0]))
-        text = before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after
-    path.write_text(text)
+    for slug, rows in zip(("teachers", "stages", "changes"), tables, strict=True):
+        update_table("README.md", slug, rows)
 
 
 def chart_file(path, title, height, parts):

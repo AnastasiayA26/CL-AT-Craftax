@@ -6,7 +6,7 @@ from pathlib import Path
 from string import Template
 
 from sampling import FILTERS, load_trials
-from report_views import charts, flow, github_view, write_summary
+from report_views import charts, flow, github_view, update_table, write_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -458,31 +458,27 @@ def main():
                 rate(int(row["wins"]), int(row["games"])),
             ]
         )
-    fields["filters"] = table(headings, comparisons)
-    sample_notes = ROOT / "results/sampling/README.md"
-    before, remaining = sample_notes.read_text().split("<!-- filters -->")
-    _, after = remaining.split("<!-- /filters -->")
-    lines = ["| " + " | ".join(row) + " |" for row in [headings, *comparisons]]
-    lines.insert(1, "|" + "---|" * len(headings))
-    sample_notes.write_text(
-        before + "<!-- filters -->\n\n" + "\n".join(lines) + "\n\n<!-- /filters -->" + after
-    )
-    fields["sweep"] = table(
-        ["Что меняла у GPT-2", "Валидация · 200"],
+    update_table("results/sampling/README.md", "filters", [headings, *comparisons])
+    update_table(
+        "results/README.md",
+        "sweep",
         [
-            [title, score(extra[key])]
-            for key, title in [
-                ("var9_base", "KL 0,05, LR 0,00002, прогрев 2"),
-                ("var9_top2", "Обновлять только два верхних блока и финальную нормализацию"),
-                ("var9_warm0", "Без прогрева критика"),
-                ("var9_lr5", "LR 0,00005"),
-                ("var9_nokl", "Без KL-штрафа, LR 0,00002, прогрев 2"),
-                ("var10_hard", "Без KL, чаще сложные цели"),
-                ("var10_act", "Без KL, PPO по токенам действия"),
-                ("var10_hardact", "Сложные цели и PPO по действию"),
-                ("var10_hardact_dp", "То же и штраф 0,5 за смерть"),
-                ("var10_hardact_lr", "Сложные цели и PPO по действию, LR 0,0001"),
-            ]
+            ["Что меняла у GPT-2", "Валидация · 200", "Оценка"],
+            *[
+                [title, score(extra[key]), f"`{key}`"]
+                for key, title in [
+                    ("var9_base", "KL 0,05, LR 0,00002, прогрев 2"),
+                    ("var9_top2", "Обновлять только два верхних блока и финальную нормализацию"),
+                    ("var9_warm0", "Без прогрева критика"),
+                    ("var9_lr5", "LR 0,00005"),
+                    ("var9_nokl", "Без KL-штрафа, LR 0,00002, прогрев 2"),
+                    ("var10_hard", "Без KL, чаще сложные цели"),
+                    ("var10_act", "Без KL, PPO по токенам действия"),
+                    ("var10_hardact", "Сложные цели и PPO по действию"),
+                    ("var10_hardact_dp", "То же и штраф 0,5 за смерть"),
+                    ("var10_hardact_lr", "Сложные цели и PPO по действию, LR 0,0001"),
+                ]
+            ],
         ],
     )
     fields["errors"] = "".join(
