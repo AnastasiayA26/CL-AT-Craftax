@@ -1,19 +1,21 @@
 # Данные, веса и воспроизведение экспериментов
 
-[Краткое руководство](README.md) · [Отчёт](report.html) · [Сводка метрик](results/metrics.json) · [Контрольные суммы](results/release.json)
+[Краткое руководство](README.md) · [Отчёт](REPORT.md) · [Сводка метрик](results/metrics.json) · [Контрольные суммы](configs/release.json)
 
 ## Демонстрации
 
 [Датасет на Hugging Face](https://huggingface.co/datasets/fansic04/craftax-cl-at/tree/main) содержит две версии одного задания. Каждая охватывает 1 000 эпизодов на одних и тех же картах. Сохраняются и неудачные попытки. В архиве один файл JSON в gzip на эпизод. Путь указан в CSV.
 
-| Серия | Эпизоды | Разбиение | Настройки сбора | Выборка из 200 ходов |
-|---|---|---|---|---|
-| Основная, GPT-OSS-20B без подсказки | [gptoss.zip](https://huggingface.co/datasets/fansic04/craftax-cl-at/blob/main/gptoss.zip) | [800 / 100 / 100](results/dataset_gptoss_split.csv) | [Протокол](runs/dataset_gptoss/config.json) | [Выборка](results/dataset_gptoss_sample.json) |
-| Дополнительная, Qwen3-8B с планировщиком | [qwen.zip](https://huggingface.co/datasets/fansic04/craftax-cl-at/blob/main/qwen.zip) | [800 / 100 / 100](results/dataset_split.csv) | [Протокол](runs/dataset/config.json) | [Выборка](results/dataset_sample.json) |
+| Серия | Эпизоды | Разбиение | Настройки сбора |
+|---|---|---|---|
+| Основная, GPT-OSS-20B без подсказки | [gptoss.zip](https://huggingface.co/datasets/fansic04/craftax-cl-at/blob/main/gptoss.zip) | [800 / 100 / 100](https://huggingface.co/datasets/fansic04/craftax-cl-at/blob/main/dataset_gptoss_split.csv) | [Протокол](configs/teachers/dataset_gptoss.json) |
+| Дополнительная, Qwen3-8B с планировщиком | [qwen.zip](https://huggingface.co/datasets/fansic04/craftax-cl-at/blob/main/qwen.zip) | [800 / 100 / 100](https://huggingface.co/datasets/fansic04/craftax-cl-at/blob/main/dataset_split.csv) | [Протокол](configs/teachers/dataset.json) |
 
-Файлы с входами и целями для обучения можно восстановить через `prepare` и `prepare-qwen`. Контрольные количества строк приведены для [GPT-OSS](data_f/stats.json) и [Qwen](data_v2/stats.json). Промпты и настройки zero-shot сохранены для [GPT-OSS v1](runs/zero_shot_gptoss20b_low/config.json), [GPT-OSS v2](runs/zero_shot_v2_gptoss20b_low/config.json), [Qwen v1](runs/zero_shot/config.json) и [Qwen v2](runs/zero_shot_v2_qwen3_8b/config.json).
+Файлы с входами и целями для обучения можно восстановить через `prepare` и `prepare-qwen`. Контрольные количества строк приведены для [GPT-OSS](results/collection/gptoss_filter.json) и [Qwen](results/collection/qwen_filter.json). Промпты и настройки zero-shot сохранены для [GPT-OSS v1](configs/teachers/zero_shot_gptoss20b_low.json), [GPT-OSS v2](configs/teachers/zero_shot_v2_gptoss20b_low.json), [Qwen v1](configs/teachers/zero_shot.json) и [Qwen v2](configs/teachers/zero_shot_v2_qwen3_8b.json).
 
-После подготовки обоих корпусов можно сверить все шесть JSONL и оба словаря с [контрольными суммами серверных файлов](results/prepared.sha256). Для этого выполните из корня проекта `(cd reproduction && shasum -a 256 -c ../results/prepared.sha256)`. Сводка Qwen при повторной сборке дополнена пятью счётчиками обучающих эпизодов по целям, по 160 на каждую.
+После подготовки обоих корпусов можно сверить все шесть JSONL и оба словаря с [контрольными суммами серверных файлов](results/collection/prepared.sha256). Для этого выполните из корня проекта `(cd reproduction && shasum -a 256 -c ../results/collection/prepared.sha256)`. Сводка Qwen при повторной сборке дополнена пятью счётчиками обучающих эпизодов по целям, по 160 на каждую.
+
+<a id="policies"></a>
 
 ## Основное сравнение
 
@@ -21,60 +23,137 @@
 
 | Политика | Файл на Hugging Face | Настройки | Журнал | Оценка 30 + 100 |
 |---|---|---|---|---|
-| GPT-2 | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-pre.pt) | [Этап 1](ckpt/gpt2_f/summary.json), [этап 2](ckpt/gpt2_f_s2/summary.json) | [1](ckpt/gpt2_f/train_log.jsonl), [2](ckpt/gpt2_f_s2/train_log.jsonl) | [Команда](runs/compare_test_gpt2_pre/config.json) |
-| H-Net | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hnet-pre.pt) | [Этап 1](ckpt/hnet_f_grid/summary.json) | [Лог](ckpt/hnet_f_grid/train_log.jsonl) | [Команда](runs/compare_test_hnet_f_grid_pre/config.json) |
-| Гибрид | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-pre.pt) | [Этап 1](ckpt/hybrid_f_grid/summary.json), [этап 2](ckpt/hybrid_f_s2/summary.json) | [1](ckpt/hybrid_f_grid/train_log.jsonl), [2](ckpt/hybrid_f_s2/train_log.jsonl) | [Команда](runs/compare_test_hybrid_pre/config.json) |
-| GPT-2 + PPO | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-ppo.pt) | [PPO](ckpt/compare_ppo_gpt2/config.json) | [Обновления](ckpt/compare_ppo_gpt2/ppo_log.jsonl), [игры](ckpt/compare_ppo_gpt2/train_episodes.json) | [Команда](runs/compare_test_gpt2_post/config.json) |
-| Гибрид + PPO | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo.pt) | [PPO](ckpt/compare_ppo_hybrid/config.json) | [Обновления](ckpt/compare_ppo_hybrid/ppo_log.jsonl), [игры](ckpt/compare_ppo_hybrid/train_episodes.json) | [Команда](runs/compare_test_hybrid_post/config.json) |
-| Гибрид + PPO + ratio loss | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo-ratio.pt) | [PPO](ckpt/compare_ppo_hybrid_ratio/config.json) | [Обновления](ckpt/compare_ppo_hybrid_ratio/ppo_log.jsonl), [игры](ckpt/compare_ppo_hybrid_ratio/train_episodes.json) | [Команда](runs/compare_test_hybrid_ratio_post/config.json) |
+| GPT-2 | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-pre.pt) | [Этап 1](configs/pretraining/gpt2_f.json), [этап 2](configs/pretraining/gpt2_f_s2.json) | [1](logs/pretraining/gpt2_f.jsonl), [2](logs/pretraining/gpt2_f_s2.jsonl) | [Оценка](configs/evaluation/compare_test_gpt2_pre.json) |
+| H-Net | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hnet-pre.pt) | [Этап 1](configs/pretraining/hnet_f_grid.json) | [Лог](logs/pretraining/hnet_f_grid.jsonl) | [Оценка](configs/evaluation/compare_test_hnet_f_grid_pre.json) |
+| Гибрид | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-pre.pt) | [Этап 1](configs/pretraining/hybrid_f_grid.json), [этап 2](configs/pretraining/hybrid_f_s2.json) | [1](logs/pretraining/hybrid_f_grid.jsonl), [2](logs/pretraining/hybrid_f_s2.jsonl) | [Оценка](configs/evaluation/compare_test_hybrid_pre.json) |
+| GPT-2 + PPO | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-ppo.pt) | [PPO](configs/ppo/compare_ppo_gpt2.json) | [Обновления](logs/ppo/compare_ppo_gpt2/updates.jsonl), [игры](logs/ppo/compare_ppo_gpt2/episodes.json) | [Оценка](configs/evaluation/compare_test_gpt2_post.json) |
+| Гибрид + PPO | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo.pt) | [PPO](configs/ppo/compare_ppo_hybrid.json) | [Обновления](logs/ppo/compare_ppo_hybrid/updates.jsonl), [игры](logs/ppo/compare_ppo_hybrid/episodes.json) | [Оценка](configs/evaluation/compare_test_hybrid_post.json) |
+| Гибрид + PPO + ratio loss | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo-ratio.pt) | [PPO](configs/ppo/compare_ppo_hybrid_ratio.json) | [Обновления](logs/ppo/compare_ppo_hybrid_ratio/updates.jsonl), [игры](logs/ppo/compare_ppo_hybrid_ratio/episodes.json) | [Оценка](configs/evaluation/compare_test_hybrid_ratio_post.json) |
 
-В ветке с регуляризатором λ = 0,03 и целевой коэффициент сжатия N = 4. Обе ветки гибрида стартуют с одной и той же политики и одинаковой инициализацией отдельного критика. Каждая получила 229 376 шагов. В [конфигурациях](ckpt/) хранятся исходные пути сервера. Скрипт запуска подставляет пути к локальным экземплярам.
+В ветке с регуляризатором λ = 0,03 и целевой коэффициент сжатия N = 4. Обе ветки гибрида стартуют с одной и той же политики и одинаковой инициализацией отдельного критика. Каждая получила 229 376 шагов. Пути в [конфигурациях](configs/) приводятся относительно каталога запуска. Скрипт загрузки помещает опубликованные веса в `artifacts/ckpt/`, а новое обучение создаёт свои файлы в `reproduction/ckpt/`.
 
-## Проверка и дополнительные прогоны
+<a id="audit"></a>
 
-В [таблице эпизодов](results/episodes.csv) поле `run` соответствует папке внутри [runs](runs/). Для запуска одной конфигурации используйте `train-one` с именем папки предобучения, `ppo-one` с именем папки PPO или `eval-one` с именем игровой оценки. С ключом `--dry-run` можно увидеть точную команду. Все команды ниже запускаются из корня проекта в окружении соответствующего этапа.
+## Проверка результатов без обучения
+
+**Краткая проверка** работает на Python 3.11+ без дополнительных библиотек. Выполняйте команды из корня проекта.
+
+```bash
+python3 scripts/report.py
+python3 scripts/verify.py
+```
+
+**Полный пересчёт** использует две серии демонстраций и 8 800 игровых оценок. Для демонстраций требуется доступ на чтение к закрытому датасету. Оценочные архивы извлекаются по запросу из [сохранённой версии Git](https://github.com/AnastasiayA26/CL-AT-Craftax/tree/460c43edd92e222842c0a031a3492ab378e857aa/evidence). В неглубокой копии Git скрипт скачает этот коммит из `origin` без переключения ветки. При установке из ZIP можно вручную поместить три файла из этой версии в `artifacts/evidence/`.
+
+```bash
+python3 -m pip install huggingface_hub
+hf auth login
+python3 scripts/artifacts.py datasets
+python3 scripts/artifacts.py evidence
+python3 scripts/audit.py
+python3 scripts/report.py
+python3 scripts/verify.py
+```
+
+Скрипт сверяет контрольные суммы перед распаковкой. Полные выборки по 200 ходов, CSV с разбиением и единая таблица из 10 800 строк создаются локально в `artifacts/audit/`. В каталоге [results](results/README.md) обновляются результаты по этапам, три примера ошибок и сводные метрики. Численные таблицы строятся заново, интерпретация в тексте отчёта относится к исходному эксперименту.
+
+## Запуск моделей на GPU
+
+Оригинальные эксперименты выполнялись на Linux с Python 3.12 и RTX 4090. Для учителей и учеников использовались отдельные окружения. Версии пакетов зафиксированы в [снимке окружения учеников](configs/environment/main-packages.txt) и [снимке окружения учителей](configs/environment/teacher-packages.txt). [Версии Craftax и BALROG](configs/environment/sources.json) указаны отдельно.
+
+### Оценить опубликованные веса
+
+В [requirements.txt](requirements.txt) указана сборка PyTorch для CUDA 13.2. Скачивайте файлы PyTorch только из доверенного источника.
+
+```bash
+python3.12 -m venv .venv-student
+source .venv-student/bin/activate
+python -m pip install -r requirements.txt
+export JAX_PLATFORMS=cpu
+python scripts/artifacts.py weights
+python scripts/evaluate.py compare_test_hybrid_post --saved --output reproduction/single
+```
+
+Последняя команда запускает гибрид после обычного PPO на 30 и 100 картах. Чтобы оценить все шесть опубликованных политик, выполните `python scripts/evaluate.py --saved --output reproduction/released`. Агент выбирает действия стохастически. Аппаратура и порядок формирования батчей могут повлиять на результат.
+
+### Обучить учеников с нуля
+
+```bash
+python scripts/artifacts.py gptoss
+python scripts/reproduce.py prepare
+python scripts/train.py
+python scripts/train_ppo.py
+python scripts/evaluate.py
+```
+
+Подготовка основного корпуса восстанавливает 83 984 учебных строки с [фиксированным словарём](src/tokenization/gptoss.json). Сценарий предобучения включает GPT-2, гибрид, контроль со свободными границами, H-Net и продолжение двух основных моделей. Затем идут три прогона PPO. Чтобы начать дообучение из опубликованных весов, используйте `python scripts/train_ppo.py --saved`.
+
+Каждый скрипт принимает имя одного запуска из соответствующей папки [configs](configs/) без расширения. Опция `--dry-run` выводит команду и гиперпараметры без запуска. Для новой серии укажите один новый каталог `--output` на всех этапах. Скрипты сохраняют результаты в `reproduction/` по умолчанию и отделяют их от [исходных журналов](logs/).
+
+При подготовке проекта к воспроизведению серверные пути к словарям заменены на локальные, диспетчер очереди исключён. В исходных экспериментах отдельный критик читал наблюдение после генерации ответа до шага среды. В опубликованной реализации он получает то же наблюдение до генерации.
+
+### Собрать демонстрации самостоятельно
+
+Если используются опубликованные демонстрации, этот этап можно пропустить. Для повторного сбора запустите в отдельном терминале окружение учителя.
+
+```bash
+python3.12 -m venv .venv-teacher
+source .venv-teacher/bin/activate
+python -m pip install -r configs/environment/requirements-teacher.txt
+export JAX_PLATFORMS=cpu
+hf download openai/gpt-oss-20b --revision 6cee5e81ee83917806bbde320786a8fb61efebee --local-dir reproduction/gptoss
+python scripts/collect_data.py zero_shot_v2_gptoss20b_low --model-dir reproduction/gptoss
+python scripts/collect_data.py dataset_gptoss --model-dir reproduction/gptoss
+python scripts/reproduce.py prepare --fresh-data
+```
+
+В обеих командах используется [промпт v2](results/zero_shot/prompt.txt). В zero-shot у учителя одна попытка. При сборе допустимы ещё две попытки при невалидном ответе. Максимальная длина игры составляет 300 ходов.
+
+## Дополнительные эксперименты
+
+В [таблицах исходов](results/README.md) имя `run` соответствует конфигурации в [evaluation](configs/evaluation/) или [teachers](configs/teachers/). Для запуска исполняйте команды в окружении соответствующего этапа.
 
 ### Учителя и качество корпуса
 
 ```bash
-python scripts/reproduce.py teacher zero_shot_gptoss20b_low --model-dir reproduction/gptoss
+python scripts/collect_data.py zero_shot_gptoss20b_low --model-dir reproduction/gptoss
 hf download Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --local-dir reproduction/qwen
-python scripts/reproduce.py teacher zero_shot --model-dir reproduction/qwen
-python scripts/reproduce.py teacher zero_shot_v2_qwen3_8b --model-dir reproduction/qwen
-python scripts/reproduce.py teacher dataset --model-dir reproduction/qwen
+python scripts/collect_data.py zero_shot --model-dir reproduction/qwen
+python scripts/collect_data.py zero_shot_v2_qwen3_8b --model-dir reproduction/qwen
+python scripts/collect_data.py dataset --model-dir reproduction/qwen
 ```
 
 Команда `dataset` использует финальную версию планировщика. Для анализа демонстраций Qwen следует выполнить `python scripts/artifacts.py qwen`, затем `python scripts/reproduce.py prepare-qwen`. Для новой генерации добавьте к подготовке `--fresh-data`. Протокол с прежним планировщиком использовался только при разработке.
 
 ### Границы и усиление примеров кирки
 
-Шаги ниже предполагают, что основной корпус уже собран через `prepare`. Для аудита роутера возьмите скачанный финальный гибрид и заново получите два [сравниваемых](runs/hybrid_routing_data_f/) чекпойнта первого этапа через `train`. Вывод направляется в `reproduction/routing`.
+Шаги ниже предполагают, что основной корпус уже собран через `prepare`. Для аудита роутера возьмите скачанный финальный гибрид и заново получите два [сравниваемых](results/ablation_studies/routing/) чекпойнта первого этапа через `python scripts/train.py`. Вывод направляется в `reproduction/routing`.
 
 ```bash
-python scripts/reproduce.py train-one hybrid_f_grid_pickaxe2
-python scripts/reproduce.py eval-one varf_hybrid_f_grid_pickaxe2
+python scripts/train.py hybrid_f_grid_pickaxe2
+python scripts/evaluate.py varf_hybrid_f_grid_pickaxe2
 python scripts/audit_hybrid_routing.py
 ```
 
-В [списке окон](runs/varf_hybrid_f_grid_pickaxe2/train_windows.json) указаны позиции между верстаком и деревянной киркой. [Сэмплер](clat/pickaxe_sampling.py) повторяет подходящие строки, сохраняя число обновлений.
+В [списке окон](configs/pretraining/pickaxe_windows.json) указаны позиции между верстаком и деревянной киркой. [Сэмплер](src/training/pickaxe_sampling.py) повторяет подходящие строки, сохраняя число обновлений.
 
 ### Отбор демонстраций и поиск настроек PPO
 
-В дополнительной проверке состава корпуса понадобились 360 новых эпизодов для перераспределения целей. Они не входят в опубликованные 1 000 демонстраций и не используются для основных шести политик. Для их воспроизведения запустите `python scripts/reproduce.py teacher dataset_gptoss_extra --model-dir reproduction/gptoss`. Затем выполните команды в окружении учеников.
+В дополнительной проверке состава корпуса понадобились 360 новых эпизодов для перераспределения целей. Они не входят в опубликованные 1 000 демонстраций и не используются для основных шести политик. Для их воспроизведения запустите `python scripts/collect_data.py dataset_gptoss_extra --model-dir reproduction/gptoss`. Затем выполните команды в окружении учеников.
 
 ```bash
 python scripts/reproduce.py prepare-extra
 for name in gpt2_g_all gpt2_g_succ gpt2_g_clean gpt2_g_wa3 gpt2_g_do gpt2_g_half gpt2_g_all_s2 gpt2_g_v2 gpt2_g_v2_s2
 do
-  python scripts/reproduce.py train-one "$name"
+  python scripts/train.py "$name"
 done
 for name in ppo9_base ppo9_warm0 ppo9_top2 ppo9_lr5 ppo9_nokl ppo10_act_retry ppo10_hard_retry ppo10_hardact_retry ppo10_hardact_dp_retry ppo10_hardact_lr_retry
 do
-  python scripts/reproduce.py ppo-one "$name"
+  python scripts/train_ppo.py "$name"
 done
 ```
 
-Сохранённое [распределение](runs/dataset_gptoss_v2/allocation.json) позволяет повторить выбор карт. Условия с метками `varg_*`, `var9_*` и `var10_*` в таблице эпизодов отвечают этим экспериментам. Например, `python scripts/reproduce.py eval-one var9_nokl` повторяет валидационную оценку ветки без KL-якоря. Для основных моделей обновления 6 и 10 GPT-2 можно получить из полного запуска `ppo` и оценить через `eval-one val_gpt2_ppo_length_upd6` или `eval-one val_gpt2_ppo_length_upd10`.
+Сохранённое [распределение](configs/teachers/allocation.json) позволяет повторить выбор карт. Условия с метками `varg_*`, `var9_*` и `var10_*` в таблице эпизодов отвечают этим экспериментам. Например, `python scripts/evaluate.py var9_nokl` повторяет валидационную оценку ветки без KL-якоря. Для основных моделей обновления 6 и 10 GPT-2 можно получить из полного запуска `python scripts/train_ppo.py` и оценить через `python scripts/evaluate.py val_gpt2_ppo_length_upd6` или `python scripts/evaluate.py val_gpt2_ppo_length_upd10`.
 
 ### Серия Qwen
 
@@ -83,12 +162,12 @@ done
 ```bash
 for name in gpt2_v2 hnet_v2 hnet_v2s2 hybrid_v2 hybrid_v2s2
 do
-  python scripts/reproduce.py train-one "$name"
+  python scripts/train.py "$name"
 done
 for name in ppo5_gpt2 ppo5_hybrid ppo5_hybrid_ratio
 do
-  python scripts/reproduce.py ppo-one "$name"
+  python scripts/train_ppo.py "$name"
 done
-python scripts/reproduce.py eval-one eval_pre_hybrid_v2s2
-python scripts/reproduce.py eval-one heldout_post5_hybrid
+python scripts/evaluate.py eval_pre_hybrid_v2s2
+python scripts/evaluate.py heldout_post5_hybrid
 ```

@@ -12,8 +12,8 @@ CHECKPOINTS = ("hybrid_f_s2", "hybrid_f_grid", "hybrid_f_plain")
 def audit():
     import torch
 
-    sys.path.insert(0, str(ROOT / "clat"))
-    from slm import load_policy
+    sys.path.insert(0, str(ROOT))
+    from src.models.policy import load_policy
 
     RUN.mkdir(parents=True, exist_ok=True)
     with (ROOT / "reproduction" / "data_f" / "validation.jsonl").open() as stream:
@@ -23,7 +23,7 @@ def audit():
             path = RUN / (name + ".json")
             if path.exists():
                 continue
-            source = ROOT if name == "hybrid_f_s2" else ROOT / "reproduction"
+            source = ROOT / "artifacts" if name == "hybrid_f_s2" else ROOT / "reproduction"
             policy, _ = load_policy(source / "ckpt" / name / "best.pt", device="cpu")
             lm = policy.lm.eval()
             # Routing ends before the inner GPT-2 and decoder in HNetLM.forward.

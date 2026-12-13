@@ -5,6 +5,8 @@ from html import escape
 from pathlib import Path
 from string import Template
 
+from report_views import charts, flow, github_view, write_summary
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -65,8 +67,8 @@ def achievement_table(achievements, series):
 def prep_table(names):
     rows = []
     for name in names:
-        info = read(f"ckpt/{name}/summary.json")
-        log = (ROOT / f"ckpt/{name}/train_log.jsonl").read_text().splitlines()
+        info = read("results/pretraining/training.json")[name]
+        log = (ROOT / f"logs/pretraining/{name}.jsonl").read_text().splitlines()
         val = [x["val"] for x in map(json.loads, log) if "val" in x]
         best = min(val, key=lambda x: x["resp_ce"])
         rows.append(
@@ -99,10 +101,12 @@ def prep_table(names):
 def ppo_table():
     rows = []
     for name in ("compare_ppo_gpt2", "compare_ppo_hybrid", "compare_ppo_hybrid_ratio"):
-        records = list(map(json.loads, (ROOT / f"ckpt/{name}/ppo_log.jsonl").read_text().splitlines()))
+        records = list(
+            map(json.loads, (ROOT / f"logs/ppo/{name}/updates.jsonl").read_text().splitlines())
+        )
         end = records[-1]
         assert len(records) == 14 and end["env_steps"] == 229376
-        assert sum(x["upd_episodes"] for x in records) == len(read(f"ckpt/{name}/train_episodes.json"))
+        assert sum(x["upd_episodes"] for x in records) == len(read(f"logs/ppo/{name}/episodes.json"))
         rows.append(
             [
                 name,
@@ -209,6 +213,14 @@ def main():
     collected = teachers["dataset_gptoss"]
     achievements = data["achievements"]
     fields = {}
+    counts = [
+        read(f"results/collection/{name}_filter.json")["kept_train"] for name in ("gptoss", "qwen")
+    ]
+    tables = flow(data, counts)
+    for key, rows in zip(("overview", "stages", "deltas"), tables):
+        fields[key] = table(rows[0], rows[1:])
+    write_summary(tables)
+    charts(data)
     fields["scores"] = comparison(studies)
     fields["paired"] = compare_pairs(studies)
     fields["chart"] = "".join(
@@ -303,7 +315,7 @@ def main():
         [
             [
                 label,
-                integer(read(f"ckpt/gpt2_g_{key}/summary.json")["n_train"]),
+                integer(read("results/pretraining/training.json")[f"gpt2_g_{key}"]["n_train"]),
                 score(extra["varg_" + key]),
             ]
             for key, label in [
@@ -339,11 +351,12 @@ def main():
     fields["errors"] = "".join(
         f"<details><summary>Seed {r['seed']}, t = {r['t']}</summary>"
         f"<pre>{escape(r['input'])}</pre><pre>{escape(r['response'])}</pre></details>"
-        for r in read("results/dataset_gptoss_sample.json")
+        for r in read("results/collection/error_examples.json")
         if r["seed"] in (20569, 20534, 20274)
     )
-    fields["prompt"] = escape((ROOT / "results/prompt.txt").read_text())
+    fields["prompt"] = escape((ROOT / "results/zero_shot/prompt.txt").read_text())
     output = Template((ROOT / "scripts/report_template.html").read_text()).substitute(fields)
+    github_view("\n".join(line.rstrip() for line in output.splitlines()))
     (ROOT / "report.html").write_text("\n".join(line.rstrip() for line in output.splitlines()) + "\n")
 
 

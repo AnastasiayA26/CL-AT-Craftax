@@ -1,0 +1,12 @@
+# Students and PPO. Linux, Python 3.12 and CUDA 13.2.
+--extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.14.1+cu132
+transformers==4.56.2
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+numpy==2.0.2
+einops==0.8.2
+jax[cpu]==0.6.2
+flax==0.10.6
+optax==0.2.5
+craftax @ git+https://github.com/MichaelTMatthews/Craftax.git@d8499d3da008f21c8b67404aae72551c9b1d636a

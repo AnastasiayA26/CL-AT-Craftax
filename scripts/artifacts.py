@@ -2,20 +2,47 @@
 
 import argparse
 import hashlib
+import subprocess
 import json
 from pathlib import Path
 import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = json.loads((ROOT / "results/release.json").read_text())
+FILES = json.loads((ROOT / "configs/release.json").read_text())
 DATA = "fansic04/craftax-cl-at"
 MODELS = "fansic04/craftax-cl-at-policies"
 
 
+ARTIFACTS = ROOT / "artifacts"
+EVIDENCE_REV = "460c43edd92e222842c0a031a3492ab378e857aa"
+
+
+def evidence_file(filename):
+    """Reuse the original immutable Git objects, even for a shallow checkout."""
+    target = ARTIFACTS / filename
+    if target.is_file():
+        return target
+    if not (ROOT / ".git").exists():
+        raise SystemExit(
+            "Full audit needs a Git clone or the three original ZIPs in artifacts/evidence/. See ARTIFACTS.md."
+        )
+    git = ["git", "-C", str(ROOT)]
+    found = subprocess.run(
+        [*git, "cat-file", "-e", EVIDENCE_REV + "^{commit}"], stderr=subprocess.DEVNULL
+    )
+    if found.returncode:
+        subprocess.run([*git, "fetch", "--no-tags", "--depth=1", "origin", EVIDENCE_REV], check=True)
+    data = subprocess.check_output([*git, "show", f"{EVIDENCE_REV}:{filename}"])
+    if hashlib.sha256(data).hexdigest() != FILES["evidence"][filename]["sha256"]:
+        raise ValueError(f"Bad evaluation archive: {filename}")
+    install(filename, data)
+    return target
+
+
 def install(dest, content):
-    path = ROOT / dest
-    if not path.resolve().is_relative_to(ROOT):
+    path = ARTIFACTS / dest
+    if not path.resolve().is_relative_to(ARTIFACTS.resolve()):
         raise ValueError(f"Outside the project: {path}")
     if path.exists():
         if path.read_bytes() != content:
@@ -28,7 +55,7 @@ def install(dest, content):
 
 def retrieve(kind, filename, info, local):
     if kind == "evidence":
-        source = ROOT / filename
+        source = evidence_file(filename)
     elif local:
         source = local / ("models" if kind == "weights" else "dataset") / filename
     else:

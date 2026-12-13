@@ -1,0 +1,19 @@
+{
+  "model": "hybrid",
+  "data": "data_v2",
+  "bpe": "src/tokenization/qwen.json",
+  "epochs": 8,
+  "bs": 32,
+  "lr": 0.0015,
+  "warmup": 300,
+  "w_input": 0.1,
+  "alpha": 0.03,
+  "ratio_N": 4.0,
+  "seed": 0,
+  "max_updates": 0,
+  "pos2d": true,
+  "line_bounds": false,
+  "chunk_pos2d": true,
+  "grid_lines": "4,12",
+  "init": null
+}

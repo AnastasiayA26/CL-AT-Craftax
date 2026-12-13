@@ -1,0 +1,380 @@
+{
+  "gpt2_f": {
+    "updates": 20992,
+    "bytes_seen": 943535005,
+    "train_time_s": 1881.687064409256,
+    "best_val_resp_ce": 0.5978555023289336,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 943535005,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_f_s2": {
+    "updates": 41984,
+    "bytes_seen": 1887069149,
+    "train_time_s": 3252.96528673172,
+    "best_val_resp_ce": 0.5880907319795591,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 943534144,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 20992,
+      "bytes_seen": 943535005,
+      "train_time_s": 1881.687064409256
+    }
+  },
+  "gpt2_g_all": {
+    "updates": 21264,
+    "bytes_seen": 959670309,
+    "train_time_s": 2658.2060091495514,
+    "best_val_resp_ce": 0.4860949493116803,
+    "stage_updates": 21264,
+    "stage_bytes_seen": 959670309,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 85058,
+    "n_val": 2910,
+    "total_updates": 21264,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_g_all_s2": {
+    "updates": 42528,
+    "bytes_seen": 1919340194,
+    "train_time_s": 5227.90541434288,
+    "best_val_resp_ce": 0.4790648235215081,
+    "stage_updates": 21264,
+    "stage_bytes_seen": 959669885,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 85058,
+    "n_val": 2910,
+    "total_updates": 21264,
+    "prior": {
+      "updates": 21264,
+      "bytes_seen": 959670309,
+      "train_time_s": 2658.2060091495514
+    }
+  },
+  "gpt2_g_clean": {
+    "updates": 5560,
+    "bytes_seen": 244043722,
+    "train_time_s": 1113.3384833335876,
+    "best_val_resp_ce": 0.6199280556705263,
+    "stage_updates": 5560,
+    "stage_bytes_seen": 244043722,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 22245,
+    "n_val": 2910,
+    "total_updates": 5560,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_g_do": {
+    "updates": 5560,
+    "bytes_seen": 244043722,
+    "train_time_s": 1113.8282585144043,
+    "best_val_resp_ce": 0.6075117227103976,
+    "stage_updates": 5560,
+    "stage_bytes_seen": 244043722,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 22245,
+    "n_val": 2910,
+    "total_updates": 5560,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_g_half": {
+    "updates": 2544,
+    "bytes_seen": 111677561,
+    "train_time_s": 543.6293725967407,
+    "best_val_resp_ce": 0.7116071631511053,
+    "stage_updates": 2544,
+    "stage_bytes_seen": 111677561,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 10184,
+    "n_val": 2910,
+    "total_updates": 2544,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_g_succ": {
+    "updates": 7296,
+    "bytes_seen": 324171280,
+    "train_time_s": 1389.8301420211792,
+    "best_val_resp_ce": 0.5935828139384588,
+    "stage_updates": 7296,
+    "stage_bytes_seen": 324171280,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 29207,
+    "n_val": 2910,
+    "total_updates": 7296,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_g_v2": {
+    "updates": 32672,
+    "bytes_seen": 1477017110,
+    "train_time_s": 3055.2059395313263,
+    "best_val_resp_ce": 0.47342887255880567,
+    "stage_updates": 32672,
+    "stage_bytes_seen": 1477017110,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 130714,
+    "n_val": 2910,
+    "total_updates": 32672,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_g_v2_s2": {
+    "updates": 65344,
+    "bytes_seen": 2954036724,
+    "train_time_s": 6186.642571687698,
+    "best_val_resp_ce": 0.4595090127653546,
+    "stage_updates": 32672,
+    "stage_bytes_seen": 1477019614,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 130714,
+    "n_val": 2910,
+    "total_updates": 32672,
+    "prior": {
+      "updates": 32672,
+      "bytes_seen": 1477017110,
+      "train_time_s": 3055.2059395313263
+    }
+  },
+  "gpt2_g_wa3": {
+    "updates": 5560,
+    "bytes_seen": 244043722,
+    "train_time_s": 1113.5801050662994,
+    "best_val_resp_ce": 0.6138543036248949,
+    "stage_updates": 5560,
+    "stage_bytes_seen": 244043722,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 22245,
+    "n_val": 2910,
+    "total_updates": 5560,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "gpt2_v2": {
+    "updates": 6576,
+    "bytes_seen": 277616656,
+    "train_time_s": 749.6133806705475,
+    "best_val_resp_ce": 0.2112468210059208,
+    "stage_updates": 6576,
+    "stage_bytes_seen": 277616656,
+    "params_total": 5525504,
+    "params_value_head": 33025,
+    "n_train": 26321,
+    "n_val": 2924,
+    "total_updates": 6576,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hnet_f_grid": {
+    "updates": 20992,
+    "bytes_seen": 943535005,
+    "train_time_s": 3676.1447088718414,
+    "best_val_resp_ce": 0.15371070783168744,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 943535005,
+    "params_total": 5973264,
+    "params_value_head": 24833,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hnet_v2": {
+    "updates": 6576,
+    "bytes_seen": 277616656,
+    "train_time_s": 2225.5919439792633,
+    "best_val_resp_ce": 0.05603965994093444,
+    "stage_updates": 6576,
+    "stage_bytes_seen": 277616656,
+    "params_total": 5924112,
+    "params_value_head": 24833,
+    "n_train": 26321,
+    "n_val": 2924,
+    "total_updates": 6576,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hnet_v2s2": {
+    "updates": 13152,
+    "bytes_seen": 555233399,
+    "train_time_s": 3640.950098514557,
+    "best_val_resp_ce": 0.05509028741373466,
+    "stage_updates": 6576,
+    "stage_bytes_seen": 277616743,
+    "params_total": 5924112,
+    "params_value_head": 24833,
+    "n_train": 26321,
+    "n_val": 2924,
+    "total_updates": 6576,
+    "prior": {
+      "updates": 6576,
+      "bytes_seen": 277616656,
+      "train_time_s": 2225.5919439792633
+    }
+  },
+  "hybrid_f_grid": {
+    "updates": 20992,
+    "bytes_seen": 943535005,
+    "train_time_s": 4594.686048269272,
+    "best_val_resp_ce": 0.15845785299524331,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 943535005,
+    "params_total": 6563856,
+    "params_value_head": 24833,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hybrid_f_grid_pickaxe2": {
+    "updates": 20992,
+    "bytes_seen": 941313894,
+    "train_time_s": 4319.638857603073,
+    "best_val_resp_ce": 0.16944631284322983,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 941313894,
+    "params_total": 6563856,
+    "params_value_head": 24833,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hybrid_f_plain": {
+    "updates": 20992,
+    "bytes_seen": 943535005,
+    "train_time_s": 5273.1238532066345,
+    "best_val_resp_ce": 0.16578124573055547,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 943535005,
+    "params_total": 6477840,
+    "params_value_head": 24833,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hybrid_f_s2": {
+    "updates": 41984,
+    "bytes_seen": 1887069149,
+    "train_time_s": 9549.229024648666,
+    "best_val_resp_ce": 0.15141648991991535,
+    "stage_updates": 20992,
+    "stage_bytes_seen": 943534144,
+    "params_total": 6563856,
+    "params_value_head": 24833,
+    "n_train": 83984,
+    "n_val": 10028,
+    "total_updates": 20992,
+    "prior": {
+      "updates": 20992,
+      "bytes_seen": 943535005,
+      "train_time_s": 4594.686048269272
+    }
+  },
+  "hybrid_v2": {
+    "updates": 6576,
+    "bytes_seen": 277616656,
+    "train_time_s": 2264.163629770279,
+    "best_val_resp_ce": 0.0590674844212257,
+    "stage_updates": 6576,
+    "stage_bytes_seen": 277616656,
+    "params_total": 6563856,
+    "params_value_head": 24833,
+    "n_train": 26321,
+    "n_val": 2924,
+    "total_updates": 6576,
+    "prior": {
+      "updates": 0,
+      "bytes_seen": 0,
+      "train_time_s": 0.0
+    }
+  },
+  "hybrid_v2s2": {
+    "updates": 13152,
+    "bytes_seen": 555233399,
+    "train_time_s": 3622.720193862915,
+    "best_val_resp_ce": 0.05351905582042841,
+    "stage_updates": 6576,
+    "stage_bytes_seen": 277616743,
+    "params_total": 6563856,
+    "params_value_head": 24833,
+    "n_train": 26321,
+    "n_val": 2924,
+    "total_updates": 6576,
+    "prior": {
+      "updates": 6576,
+      "bytes_seen": 277616656,
+      "train_time_s": 2264.163629770279
+    }
+  }
+}

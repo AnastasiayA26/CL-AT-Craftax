@@ -3,8 +3,6 @@ __pycache__/
 .DS_Store
 .venv*/
 *.pt
-runs/*/episodes/
-data*/*.jsonl
+*.zip
+artifacts/
 reproduction/
-
-.venv-*/

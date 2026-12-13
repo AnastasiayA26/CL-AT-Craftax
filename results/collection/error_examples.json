@@ -1,0 +1,45 @@
+[
+  {
+    "seed": 20569,
+    "t": 284,
+    "valid": true,
+    "action": "UP",
+    "response": "<reasoning>We need iron ore. The nearest stone is 1 step south and 2 steps east, but that is stone, not iron. The only other resource we have is coal, but we need iron ore. The map shows a crafting table 2 steps south and 3 steps west, but that is not iron. We should move towards the stone to mine it for more stone, then look for iron ore. However, we already have 7 stone, enough. We should move towards the cow to get food and then look for iron ore. The cow is 3 steps north and 2 steps west. We can move north to get closer to the cow and potentially find iron ore nearby. So we move north. \n</reasoning>\n<action>UP</action>",
+    "input": "You are playing Craftax. Choose one action for this turn.\nGoal: Collect iron.\n\nLocal map (9 rows by 11 columns; north is up, east is right):\n~~~::....._\n~~:c.....__\n~~c......__\n~::.....___\n:..T.@.__SS\n......_SSLS\n.TB..__SSLL\n...._SS___L\n.T.SSSSS___\n\nLegend: @ = you, standing on grass; ~ = water; : = sand; . = grass; _ = path; c = cow; T = tree; S = stone; L = lava; B = crafting table.\nVisible items: none. Visible creatures and projectiles: cow 3 north 2 west, cow 2 north 3 west. All cells are lit.\n\nInventory:\n  Resources: wood 0, stone 7, coal 1, iron 0, diamond 0, sapphire 0, ruby 0.\n  Supplies: saplings 1, torches 0, arrows 0, books 0.\n  Potions: red 0, green 0, blue 0, pink 0, cyan 0, yellow 0.\n  Equipment: stone pickaxe. no sword, bow or armour. No equipment enchantments.\n\nHUD:\n  Health 4, food 6, drink 0, energy 0, mana 9, XP 0.\n  Dexterity 1, strength 1, intelligence 1. Facing north.\n  Floor 0, daylight 0.6. Awake and not resting.\n  Learned spells: none. Floor cleared: yes. Boss vulnerable: no.\n\nExplain your next move in English, then give exactly one Craftax action.\nUse this format:\n<reasoning>your reason for this move</reasoning>\n<action>ACTION_NAME</action>",
+    "checks": 4,
+    "issues": [
+      "iron at '3 steps north and 2 steps west' but map shows SAND"
+    ],
+    "grounded": false,
+    "explained": true,
+    "copies_example": false
+  },
+  {
+    "seed": 20274,
+    "t": 101,
+    "valid": true,
+    "action": "RIGHT",
+    "response": "<reasoning>We need iron, but we lack a stone pickaxe. The nearest stone block is to the west. We can turn west and walk to it to mine stone with our wood pickaxe, then later craft a stone pickaxe to mine the iron.</reasoning>\n<action>RIGHT</action>",
+    "input": "You are playing Craftax. Choose one action for this turn.\nGoal: Collect iron.\n\nLocal map (9 rows by 11 columns; north is up, east is right):\nLSSS...::~~\nLSSS...::~~\nSSSc....:~~\nSSS.....::~\nSS..T@..::~\nSI.TT....::\nS.........:\nS.c........\nS..T.......\n\nLegend: @ = you, standing on grass; L = lava; S = stone; . = grass; : = sand; ~ = water; c = cow; T = tree; I = iron.\nVisible items: none. Visible creatures and projectiles: cow 2 north 2 west, cow 3 south 3 west. All cells are lit.\n\nInventory:\n  Resources: wood 3, stone 0, coal 0, iron 0, diamond 0, sapphire 0, ruby 0.\n  Supplies: saplings 0, torches 0, arrows 0, books 0.\n  Potions: red 0, green 0, blue 0, pink 0, cyan 0, yellow 0.\n  Equipment: wooden pickaxe. no sword, bow or armour. No equipment enchantments.\n\nHUD:\n  Health 9, food 6, drink 5, energy 6, mana 9, XP 0.\n  Dexterity 1, strength 1, intelligence 1. Facing south.\n  Floor 0, daylight 0.9. Awake and not resting.\n  Learned spells: none. Floor cleared: yes. Boss vulnerable: no.\n\nExplain your next move in English, then give exactly one Craftax action.\nUse this format:\n<reasoning>your reason for this move</reasoning>\n<action>ACTION_NAME</action>",
+    "checks": 0,
+    "issues": [],
+    "grounded": true,
+    "explained": false,
+    "copies_example": false
+  },
+  {
+    "seed": 20534,
+    "t": 51,
+    "valid": true,
+    "action": "UP",
+    "response": "<reasoning>We need stone to craft a stone pickaxe, which is required to mine coal and iron. The nearest stone is 4 tiles north and 3 tiles east. We are facing south, so the first step is to move north.</reasoning>\n<action>UP</action>",
+    "input": "You are playing Craftax. Choose one action for this turn.\nGoal: Collect iron.\n\nLocal map (9 rows by 11 columns; north is up, east is right):\n~~::::::::S\n~~:::....:S\n::::.......\n::.........\n:..B.@.....\n........T..\n......TTT..\n...........\n._.........\n\nLegend: @ = you, standing on grass; ~ = water; : = sand; S = stone; . = grass; B = crafting table; T = tree; _ = path.\nVisible items: none. Visible creatures and projectiles: none. All cells are lit.\n\nInventory:\n  Resources: wood 0, stone 0, coal 0, iron 0, diamond 0, sapphire 0, ruby 0.\n  Supplies: saplings 0, torches 0, arrows 0, books 0.\n  Potions: red 0, green 0, blue 0, pink 0, cyan 0, yellow 0.\n  Equipment: wooden pickaxe. no sword, bow or armour. No equipment enchantments.\n\nHUD:\n  Health 9, food 8, drink 7, energy 8, mana 9, XP 0.\n  Dexterity 1, strength 1, intelligence 1. Facing south.\n  Floor 0, daylight 1.0. Awake and not resting.\n  Learned spells: none. Floor cleared: yes. Boss vulnerable: no.\n\nExplain your next move in English, then give exactly one Craftax action.\nUse this format:\n<reasoning>your reason for this move</reasoning>\n<action>ACTION_NAME</action>",
+    "checks": 2,
+    "issues": [
+      "stone at '4 tiles north and 3 tiles east' but map shows SAND"
+    ],
+    "grounded": false,
+    "explained": true,
+    "copies_example": false
+  }
+]

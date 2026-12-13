@@ -10,13 +10,15 @@ import statistics
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "clat"))
-from craftax_obs import ACHIEVEMENT_NAMES
-from quality import check_step, explains_action
-from seeds import DATASET, TEST, ZERO_SHOT, goal_of, split_of
-from text import GOAL_IDS, GOALS, parse_response
+sys.path.insert(0, str(ROOT))
+from src.environment.observations import ACHIEVEMENT_NAMES
+from src.teachers.quality import check_step, explains_action
+from src.environment.seeds import DATASET, TEST, ZERO_SHOT, goal_of, split_of
+from src.environment.prompts import GOAL_IDS, GOALS, parse_response
 
 RESULTS = ROOT / "results"
+LOCAL = ROOT / "artifacts"
+AUDIT = LOCAL / "audit"
 VAL = range(50000, 50200)
 FINAL = {
     "GPT-2": ("varf_gpt2_f_s2", "gpt2_pre"),
@@ -53,7 +55,7 @@ def save(name, value):
 
 
 def load(run, seed):
-    with gzip.open(ROOT / "runs" / run / "episodes" / f"seed_{seed}.json.gz", "rt") as f:
+    with gzip.open(LOCAL / "runs" / run / "episodes" / f"seed_{seed}.json.gz", "rt") as f:
         episode = json.load(f)
     assert episode["seed"] == seed and episode["goal_id"] == goal_of(seed), (run, seed)
     assert episode["n_steps"] == len(episode["steps"]) <= 300
@@ -150,7 +152,17 @@ def summarize(run, seeds, writer, reference=None):
                         stats["grounded"] += row["grounded"]
                 stats["explained"] += explains_action(parsed["reasoning"], parsed["action"])
     if sample:
-        save(run + "_sample.json", sample)
+        (AUDIT / (run + "_sample.json")).write_text(
+            json.dumps(sample, ensure_ascii=False, indent=2) + "\n"
+        )
+        if run == "dataset_gptoss":
+            examples = [
+                row
+                for row in sample
+                if (row["seed"], row["t"]) in {(20569, 284), (20534, 51), (20274, 101)}
+            ]
+            assert len(examples) == 3
+            save("collection/error_examples.json", examples)
         valid_rows = [x for x in sample if x["valid"]]
         checked = [x for x in valid_rows if x["checks"]]
         stats.update(
@@ -185,15 +197,47 @@ def summarize(run, seeds, writer, reference=None):
     )
 
 
+def split_results():
+    """Publish per-episode outcomes grouped by study. Raw answers stay local."""
+    from contextlib import ExitStack
+
+    stages = ("zero_shot", "collection", "pretraining", "ppo", "ablation_studies")
+    groups = {run: ("zero_shot" if run.startswith("zero_shot") else "collection") for run in TEACHERS}
+    for _, (validation, slug) in FINAL.items():
+        stage = "ppo" if slug.endswith("_post") else "pretraining"
+        groups[validation] = stage
+        groups["compare_test_" + slug] = stage
+    with ExitStack() as stack:
+        raw = stack.enter_context((AUDIT / "episodes.csv").open(newline=""))
+        records = csv.reader(raw)
+        headers = next(records)
+        writers = {}
+        for stage in stages:
+            dest = stack.enter_context((RESULTS / stage / "episodes.csv").open("w", newline=""))
+            writers[stage] = csv.writer(dest)
+            writers[stage].writerow(headers)
+        for row in records:
+            writers[groups.get(row[0], "ablation_studies")].writerow(row)
+
+
 def main():
-    RESULTS.mkdir(exist_ok=True)
+    AUDIT.mkdir(parents=True, exist_ok=True)
+    for folder in ("zero_shot", "collection", "pretraining", "ppo", "ablation_studies"):
+        (RESULTS / folder).mkdir(parents=True, exist_ok=True)
+    if (
+        not (LOCAL / "runs/dataset_gptoss/episodes").exists()
+        or not (LOCAL / "runs/zero_shot/episodes").exists()
+    ):
+        raise SystemExit("Install the datasets and evaluation episodes with scripts/artifacts.py first.")
     ref = {
         seed: load("zero_shot_v2_gptoss20b_low" if seed >= 30000 else "dataset_gptoss", seed)["steps"][0]
         for seed in ZERO_SHOT + TEST
     }
-    prompt = lambda run: json.loads((ROOT / "runs" / run / "config.json").read_text())["system_prompt"]
+    prompt = lambda run: json.loads((ROOT / "configs/teachers" / f"{run}.json").read_text())[
+        "system_prompt"
+    ]
     assert prompt("zero_shot_v2_gptoss20b_low") == prompt("dataset_gptoss")
-    (RESULTS / "prompt.txt").write_text(
+    (RESULTS / "zero_shot/prompt.txt").write_text(
         prompt("dataset_gptoss") + "\n\n" + ref[30000]["teacher_user_message"] + "\n"
     )
     results = {
@@ -203,12 +247,12 @@ def main():
         "qwen": {},
         "additional": {},
     }
-    with (RESULTS / "episodes.csv").open("w", newline="") as f:
+    with (AUDIT / "episodes.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["run", "seed", "goal", "success", "steps", "stop", "achievements"])
         for run in TEACHERS:
             seeds = ZERO_SHOT if run.startswith("zero_shot") else DATASET
-            assert len(list((ROOT / "runs" / run / "episodes").glob("*.gz"))) == len(seeds)
+            assert len(list((LOCAL / "runs" / run / "episodes").glob("*.gz"))) == len(seeds)
             results["teachers"][run] = summarize(run, seeds, writer)
         for label, (val, slug) in FINAL.items():
             run = "compare_test_" + slug
@@ -250,8 +294,9 @@ def main():
         ]:
             extra[run] = [summarize(run, seeds, writer) for seeds in (ZERO_SHOT, TEST)]
     save("metrics.json", results)
+    split_results()
     for name in ["dataset_gptoss", "dataset"]:
-        with (RESULTS / (name + "_split.csv")).open("w", newline="") as f:
+        with (AUDIT / (name + "_split.csv")).open("w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["seed", "split", "goal", "path"])
             for seed in DATASET:
