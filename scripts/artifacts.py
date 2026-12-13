@@ -10,6 +10,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = json.loads((ROOT / "configs/release.json").read_text())
+FILES["qwen-weights"] = json.loads((ROOT / "configs/qwen_release.json").read_text())
+QWEN_MODELS = "fansic04/craftax-cl-at-qwen-policies"
+QWEN_REVISION = "6ba2e0bd0654981e88d01993ec89a97ca9b756ae"
 DATA = "fansic04/craftax-cl-at"
 MODELS = "fansic04/craftax-cl-at-policies"
 
@@ -57,24 +60,30 @@ def retrieve(kind, filename, info, local):
     if kind == "evidence":
         source = evidence_file(filename)
     elif local:
-        source = local / ("models" if kind == "weights" else "dataset") / filename
+        source = (
+            local
+            / {"weights": "models", "qwen-weights": "qwen-models", "datasets": "dataset"}[kind]
+            / filename
+        )
     else:
         from huggingface_hub import hf_hub_download
 
-        model = kind == "weights"
+        model = kind in ("weights", "qwen-weights")
         source = Path(
             hf_hub_download(
-                repo_id=MODELS if model else DATA,
+                repo_id=QWEN_MODELS if kind == "qwen-weights" else MODELS if model else DATA,
                 filename=filename,
                 repo_type="model" if model else "dataset",
-                revision="86d8ca0f0ea09bd2ed8c31fdebcc18ab6519a763"
+                revision=QWEN_REVISION
+                if kind == "qwen-weights"
+                else "86d8ca0f0ea09bd2ed8c31fdebcc18ab6519a763"
                 if model
                 else "e4315dbdb28bd0b42e74d9b56e8b6ba36c0dafa0",
             )
         )
     if hashlib.sha256(source.read_bytes()).hexdigest() != info["sha256"]:
         raise ValueError(f"SHA-256 mismatch: {filename}")
-    if kind == "weights":
+    if kind in ("weights", "qwen-weights"):
         install(info["path"], source.read_bytes())
     else:
         with zipfile.ZipFile(source) as archive:
@@ -92,9 +101,13 @@ def retrieve(kind, filename, info, local):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["all", "weights", "datasets", "gptoss", "qwen", "evidence"])
     parser.add_argument(
-        "--local", type=Path, help="Folder containing dataset/ and models/ instead of Hub access"
+        "group", choices=["all", "weights", "qwen-weights", "datasets", "gptoss", "qwen", "evidence"]
+    )
+    parser.add_argument(
+        "--local",
+        type=Path,
+        help="Folder containing dataset/, models/ and qwen-models/ instead of Hub access",
     )
     args = parser.parse_args()
     for kind, entries in FILES.items():

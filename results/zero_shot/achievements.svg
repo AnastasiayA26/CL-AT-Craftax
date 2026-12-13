@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="2182" viewBox="0 0 900 2182" role="img">
-<title>GPT-OSS-20B · достижения в играх с промптом v2</title>
+<title>GPT-OSS-20B · уточнённый промпт</title>
 <rect width="100%" height="100%" rx="12" fill="#f3f7f6"/>
 <g font-family="Arial, sans-serif" font-size="16" fill="#18363c">
-<text x="22" y="34" font-size="21" font-weight="bold">GPT-OSS-20B · достижения в играх с промптом v2</text>
+<text x="22" y="34" font-size="21" font-weight="bold">GPT-OSS-20B · уточнённый промпт</text>
 <g font-weight="bold"><text x="22" y="69">Достижение</text><text x="328" y="69">Получено / пропущено</text><text x="620" y="69">Zero-shot</text><text x="770" y="69">Сбор</text></g>
 <text x="22" y="105" font-size="14">COLLECT_WOOD</text>
 <rect x="328" y="92" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="92" width="258.10" height="15" rx="3" fill="#007765"/>
@@ -12,74 +12,74 @@
 <rect x="328" y="123" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="123" width="249.20" height="15" rx="3" fill="#007765"/>
 <text x="620" y="136">28/30 · 93,3%</text>
 <text x="770" y="136">952/1000 · 95,2%</text>
-<text x="22" y="167" font-size="14">EAT_COW</text>
-<rect x="328" y="154" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="154" width="17.80" height="15" rx="3" fill="#007765"/>
-<text x="620" y="167">2/30 · 6,7%</text>
-<text x="770" y="167">83/1000 · 8,3%</text>
-<text x="22" y="198" font-size="14">COLLECT_SAPLING</text>
-<rect x="328" y="185" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="185" width="80.10" height="15" rx="3" fill="#007765"/>
-<text x="620" y="198">9/30 · 30,0%</text>
-<text x="770" y="198">287/1000 · 28,7%</text>
-<text x="22" y="229" font-size="14">COLLECT_DRINK</text>
-<rect x="328" y="216" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="216" width="17.80" height="15" rx="3" fill="#007765"/>
-<text x="620" y="229">2/30 · 6,7%</text>
-<text x="770" y="229">105/1000 · 10,5%</text>
-<text x="22" y="260" font-size="14">MAKE_WOOD_PICKAXE</text>
-<rect x="328" y="247" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="247" width="160.20" height="15" rx="3" fill="#007765"/>
-<text x="620" y="260">18/30 · 60,0%</text>
-<text x="770" y="260">666/1000 · 66,6%</text>
-<text x="22" y="291" font-size="14">MAKE_WOOD_SWORD</text>
-<rect x="328" y="278" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="278" width="0.00" height="15" rx="3" fill="#007765"/>
-<text x="620" y="291">0/30 · 0,0%</text>
-<text x="770" y="291">0/1000 · 0,0%</text>
-<text x="22" y="322" font-size="14">PLACE_PLANT</text>
-<rect x="328" y="309" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="309" width="8.90" height="15" rx="3" fill="#007765"/>
-<text x="620" y="322">1/30 · 3,3%</text>
-<text x="770" y="322">18/1000 · 1,8%</text>
-<text x="22" y="353" font-size="14">DEFEAT_ZOMBIE</text>
-<rect x="328" y="340" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="340" width="35.60" height="15" rx="3" fill="#007765"/>
-<text x="620" y="353">4/30 · 13,3%</text>
-<text x="770" y="353">48/1000 · 4,8%</text>
-<text x="22" y="384" font-size="14">COLLECT_STONE</text>
-<rect x="328" y="371" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="371" width="97.90" height="15" rx="3" fill="#007765"/>
-<text x="620" y="384">11/30 · 36,7%</text>
-<text x="770" y="384">406/1000 · 40,6%</text>
-<text x="22" y="415" font-size="14">PLACE_STONE</text>
-<rect x="328" y="402" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="402" width="0.00" height="15" rx="3" fill="#007765"/>
-<text x="620" y="415">0/30 · 0,0%</text>
-<text x="770" y="415">0/1000 · 0,0%</text>
-<text x="22" y="446" font-size="14">EAT_PLANT</text>
-<rect x="328" y="433" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="433" width="0.00" height="15" rx="3" fill="#007765"/>
-<text x="620" y="446">0/30 · 0,0%</text>
-<text x="770" y="446">0/1000 · 0,0%</text>
-<text x="22" y="477" font-size="14">DEFEAT_SKELETON</text>
+<text x="22" y="167" font-size="14">MAKE_WOOD_PICKAXE</text>
+<rect x="328" y="154" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="154" width="160.20" height="15" rx="3" fill="#007765"/>
+<text x="620" y="167">18/30 · 60,0%</text>
+<text x="770" y="167">666/1000 · 66,6%</text>
+<text x="22" y="198" font-size="14">COLLECT_STONE</text>
+<rect x="328" y="185" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="185" width="97.90" height="15" rx="3" fill="#007765"/>
+<text x="620" y="198">11/30 · 36,7%</text>
+<text x="770" y="198">406/1000 · 40,6%</text>
+<text x="22" y="229" font-size="14">MAKE_STONE_PICKAXE</text>
+<rect x="328" y="216" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="216" width="80.10" height="15" rx="3" fill="#007765"/>
+<text x="620" y="229">9/30 · 30,0%</text>
+<text x="770" y="229">298/1000 · 29,8%</text>
+<text x="22" y="260" font-size="14">COLLECT_SAPLING</text>
+<rect x="328" y="247" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="247" width="80.10" height="15" rx="3" fill="#007765"/>
+<text x="620" y="260">9/30 · 30,0%</text>
+<text x="770" y="260">287/1000 · 28,7%</text>
+<text x="22" y="291" font-size="14">DEFEAT_ZOMBIE</text>
+<rect x="328" y="278" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="278" width="35.60" height="15" rx="3" fill="#007765"/>
+<text x="620" y="291">4/30 · 13,3%</text>
+<text x="770" y="291">48/1000 · 4,8%</text>
+<text x="22" y="322" font-size="14">COLLECT_IRON</text>
+<rect x="328" y="309" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="309" width="26.70" height="15" rx="3" fill="#007765"/>
+<text x="620" y="322">3/30 · 10,0%</text>
+<text x="770" y="322">82/1000 · 8,2%</text>
+<text x="22" y="353" font-size="14">COLLECT_DRINK</text>
+<rect x="328" y="340" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="340" width="17.80" height="15" rx="3" fill="#007765"/>
+<text x="620" y="353">2/30 · 6,7%</text>
+<text x="770" y="353">105/1000 · 10,5%</text>
+<text x="22" y="384" font-size="14">EAT_COW</text>
+<rect x="328" y="371" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="371" width="17.80" height="15" rx="3" fill="#007765"/>
+<text x="620" y="384">2/30 · 6,7%</text>
+<text x="770" y="384">83/1000 · 8,3%</text>
+<text x="22" y="415" font-size="14">COLLECT_COAL</text>
+<rect x="328" y="402" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="402" width="8.90" height="15" rx="3" fill="#007765"/>
+<text x="620" y="415">1/30 · 3,3%</text>
+<text x="770" y="415">51/1000 · 5,1%</text>
+<text x="22" y="446" font-size="14">PLACE_PLANT</text>
+<rect x="328" y="433" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="433" width="8.90" height="15" rx="3" fill="#007765"/>
+<text x="620" y="446">1/30 · 3,3%</text>
+<text x="770" y="446">18/1000 · 1,8%</text>
+<text x="22" y="477" font-size="14">WAKE_UP</text>
 <rect x="328" y="464" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="464" width="0.00" height="15" rx="3" fill="#007765"/>
 <text x="620" y="477">0/30 · 0,0%</text>
-<text x="770" y="477">4/1000 · 0,4%</text>
-<text x="22" y="508" font-size="14">MAKE_STONE_PICKAXE</text>
-<rect x="328" y="495" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="495" width="80.10" height="15" rx="3" fill="#007765"/>
-<text x="620" y="508">9/30 · 30,0%</text>
-<text x="770" y="508">298/1000 · 29,8%</text>
-<text x="22" y="539" font-size="14">MAKE_STONE_SWORD</text>
+<text x="770" y="477">56/1000 · 5,6%</text>
+<text x="22" y="508" font-size="14">DEFEAT_SKELETON</text>
+<rect x="328" y="495" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="495" width="0.00" height="15" rx="3" fill="#007765"/>
+<text x="620" y="508">0/30 · 0,0%</text>
+<text x="770" y="508">4/1000 · 0,4%</text>
+<text x="22" y="539" font-size="14">MAKE_WOOD_SWORD</text>
 <rect x="328" y="526" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="526" width="0.00" height="15" rx="3" fill="#007765"/>
 <text x="620" y="539">0/30 · 0,0%</text>
 <text x="770" y="539">0/1000 · 0,0%</text>
-<text x="22" y="570" font-size="14">WAKE_UP</text>
+<text x="22" y="570" font-size="14">PLACE_STONE</text>
 <rect x="328" y="557" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="557" width="0.00" height="15" rx="3" fill="#007765"/>
 <text x="620" y="570">0/30 · 0,0%</text>
-<text x="770" y="570">56/1000 · 5,6%</text>
-<text x="22" y="601" font-size="14">PLACE_FURNACE</text>
+<text x="770" y="570">0/1000 · 0,0%</text>
+<text x="22" y="601" font-size="14">EAT_PLANT</text>
 <rect x="328" y="588" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="588" width="0.00" height="15" rx="3" fill="#007765"/>
 <text x="620" y="601">0/30 · 0,0%</text>
 <text x="770" y="601">0/1000 · 0,0%</text>
-<text x="22" y="632" font-size="14">COLLECT_COAL</text>
-<rect x="328" y="619" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="619" width="8.90" height="15" rx="3" fill="#007765"/>
-<text x="620" y="632">1/30 · 3,3%</text>
-<text x="770" y="632">51/1000 · 5,1%</text>
-<text x="22" y="663" font-size="14">COLLECT_IRON</text>
-<rect x="328" y="650" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="650" width="26.70" height="15" rx="3" fill="#007765"/>
-<text x="620" y="663">3/30 · 10,0%</text>
-<text x="770" y="663">82/1000 · 8,2%</text>
+<text x="22" y="632" font-size="14">MAKE_STONE_SWORD</text>
+<rect x="328" y="619" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="619" width="0.00" height="15" rx="3" fill="#007765"/>
+<text x="620" y="632">0/30 · 0,0%</text>
+<text x="770" y="632">0/1000 · 0,0%</text>
+<text x="22" y="663" font-size="14">PLACE_FURNACE</text>
+<rect x="328" y="650" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="650" width="0.00" height="15" rx="3" fill="#007765"/>
+<text x="620" y="663">0/30 · 0,0%</text>
+<text x="770" y="663">0/1000 · 0,0%</text>
 <text x="22" y="694" font-size="14">COLLECT_DIAMOND</text>
 <rect x="328" y="681" width="267" height="15" rx="3" fill="#dbe4e4"/><rect x="328" y="681" width="0.00" height="15" rx="3" fill="#007765"/>
 <text x="620" y="694">0/30 · 0,0%</text>

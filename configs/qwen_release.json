@@ -1,0 +1,30 @@
+{
+  "gpt2-pre.pt": {
+    "path": "ckpt/gpt2_v2/best.pt",
+    "sha256": "b8c22ba5cd0e7bf4ae1870992b5c1d030e785bb41a4be11946e3626cd82add70"
+  },
+  "gpt2-ppo.pt": {
+    "path": "ckpt/ppo5_gpt2/final.pt",
+    "sha256": "657637a9dc5584c4e66d6a94ec92dee1fe2662bf3bd28dbb1b38770803b8cc42"
+  },
+  "hnet-pre.pt": {
+    "path": "ckpt/hnet_v2s2/best.pt",
+    "sha256": "9bf14b750c65e0700f668244168df5c29fb0779b8f718228014f9f794ac4d73c"
+  },
+  "hnet-ppo.pt": {
+    "path": "ckpt/ppo5_hnet/final.pt",
+    "sha256": "30e289e3141036eb2f43e08663526ddc4131e002853b7ae5d7043fa9b0b4dee9"
+  },
+  "hybrid-pre.pt": {
+    "path": "ckpt/hybrid_v2s2/best.pt",
+    "sha256": "f0bd5edd1dc090adf53526193f50b2c4fad260e94ac9e8ad93abebccc2f0e31a"
+  },
+  "hybrid-ppo.pt": {
+    "path": "ckpt/ppo5_hybrid/final.pt",
+    "sha256": "cd2fbece8174130e2f478d7cae0f24303c0509da6b42edbea376d65f02810c79"
+  },
+  "hybrid-ppo-ratio.pt": {
+    "path": "ckpt/ppo5_hybrid_ratio/final.pt",
+    "sha256": "528b5a2d96a400fbd5003a46d8cab7f63a70e3527d373dd1cc86bb3a9b85f687"
+  }
+}

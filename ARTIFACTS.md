@@ -17,7 +17,7 @@
 
 <a id="policies"></a>
 
-## Основное сравнение
+## Веса учеников GPT-OSS
 
 [Репозиторий моделей](https://huggingface.co/fansic04/craftax-cl-at-policies/tree/main) содержит три итоговые политики после предобучения и три после PPO. Файлы `best.pt` выбраны по валидационной потере ответа. Файлы `final.pt` соответствуют 14-му обновлению PPO. Веса учителей и промежуточные сохранения не входят в этот выпуск.
 
@@ -32,6 +32,29 @@
 
 В ветке с регуляризатором λ = 0,03 и целевой коэффициент сжатия N = 4. Обе ветки гибрида стартуют с одной и той же политики и одинаковой инициализацией отдельного критика. Каждая получила 229 376 шагов. Пути в [конфигурациях](configs/) приводятся относительно каталога запуска. Скрипт загрузки помещает опубликованные веса в `artifacts/ckpt/`, а новое обучение создаёт свои файлы в `reproduction/ckpt/`.
 
+<a id="qwen"></a>
+
+## Веса учеников Qwen
+
+[Семь итоговых политик](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/tree/main) обучены на 26 321 примере. При сборе учитель получал совет планировщика. При оценке ученики играли самостоятельно. У двух наборов весов совпадают некоторые имена файлов, поэтому для каждого я использую свой каталог и [контрольные суммы серии Qwen](configs/qwen_release.json).
+
+| Политика | Файл | Настройки | Журнал | 30 карт | 100 карт |
+|---|---|---|---|---|---|
+| GPT-2 | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/gpt2-pre.pt) | [gpt2_v2](configs/pretraining/gpt2_v2.json) | [Лог](logs/pretraining/gpt2_v2.jsonl) | [Оценка](configs/evaluation/eval_pre_gpt2_v2.json) | [Оценка](configs/evaluation/heldout_pre_gpt2_v2.json) |
+| GPT-2 + PPO | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/gpt2-ppo.pt) | [ppo5_gpt2](configs/ppo/ppo5_gpt2.json) | [Лог](logs/ppo/ppo5_gpt2/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_gpt2.json) | [Оценка](configs/evaluation/heldout_post5_gpt2.json) |
+| H-Net | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hnet-pre.pt) | [hnet_v2s2](configs/pretraining/hnet_v2s2.json) | [Лог](logs/pretraining/hnet_v2s2.jsonl) | [Оценка](configs/evaluation/eval_pre_hnet_v2s2.json) | [Оценка](configs/evaluation/heldout_pre_hnet_v2s2.json) |
+| H-Net + PPO | [hnet-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hnet-ppo.pt) | [ppo5_hnet](configs/ppo/ppo5_hnet.json) | [Лог](logs/ppo/ppo5_hnet/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hnet.json) | [Оценка](configs/evaluation/heldout_post5_hnet.json) |
+| Гибрид | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-pre.pt) | [hybrid_v2s2](configs/pretraining/hybrid_v2s2.json) | [Лог](logs/pretraining/hybrid_v2s2.jsonl) | [Оценка](configs/evaluation/eval_pre_hybrid_v2s2.json) | [Оценка](configs/evaluation/heldout_pre_hybrid_v2s2.json) |
+| Гибрид + PPO | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-ppo.pt) | [ppo5_hybrid](configs/ppo/ppo5_hybrid.json) | [Лог](logs/ppo/ppo5_hybrid/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hybrid.json) | [Оценка](configs/evaluation/heldout_post5_hybrid.json) |
+| Гибрид + PPO + ratio loss | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-ppo-ratio.pt) | [ppo5_hybrid_ratio](configs/ppo/ppo5_hybrid_ratio.json) | [Лог](logs/ppo/ppo5_hybrid_ratio/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hybrid_ratio.json) | [Оценка](configs/evaluation/heldout_post5_hybrid_ratio.json) |
+
+Для H-Net и гибрида это веса после двух этапов. Первые восемь эпох можно проверить по журналам [H-Net](logs/pretraining/hnet_v2.jsonl) и [гибрида](logs/pretraining/hybrid_v2.jsonl). После установки окружения ученика отдельную оценку можно повторить так.
+
+```bash
+python scripts/artifacts.py qwen-weights
+python scripts/evaluate.py heldout_post5_hnet --saved
+```
+
 <a id="audit"></a>
 
 ## Проверка результатов без обучения
@@ -43,7 +66,7 @@ python3 scripts/report.py
 python3 scripts/verify.py
 ```
 
-**Полный пересчёт** использует две серии демонстраций и 8 800 игровых оценок. Для демонстраций требуется доступ на чтение к закрытому датасету. Оценочные архивы извлекаются по запросу из [сохранённой версии Git](https://github.com/AnastasiayA26/CL-AT-Craftax/tree/460c43edd92e222842c0a031a3492ab378e857aa/evidence). В неглубокой копии Git скрипт скачает этот коммит из `origin` без переключения ветки. При установке из ZIP можно вручную поместить три файла из этой версии в `artifacts/evidence/`.
+**Полный пересчёт** объединяет 2 000 демонстраций, 8 800 игр из архивов и 390 дополнительных оценок Qwen из [компактных записей по каждой карте](results/qwen/). Для демонстраций требуется доступ на чтение к закрытому датасету. Оценочные архивы извлекаются по запросу из [сохранённой версии Git](https://github.com/AnastasiayA26/CL-AT-Craftax/tree/460c43edd92e222842c0a031a3492ab378e857aa/evidence). В неглубокой копии Git скрипт скачает этот коммит из `origin` без переключения ветки. При установке из ZIP можно вручную поместить три файла из этой версии в `artifacts/evidence/`.
 
 ```bash
 python3 -m pip install huggingface_hub
@@ -55,7 +78,7 @@ python3 scripts/report.py
 python3 scripts/verify.py
 ```
 
-Скрипт сверяет контрольные суммы перед распаковкой. Полные выборки по 200 ходов, CSV с разбиением и единая таблица из 10 800 строк создаются локально в `artifacts/audit/`. В каталоге [results](results/README.md) обновляются результаты по этапам, три примера ошибок и сводные метрики. Численные таблицы строятся заново, интерпретация в тексте отчёта относится к исходному эксперименту.
+Скрипт сверяет контрольные суммы перед распаковкой. Полные выборки по 200 ходов, CSV с разбиением и единая таблица из 11 190 строк создаются локально в `artifacts/audit/`. В каталоге [results](results/README.md) обновляются результаты по этапам, три примера ошибок и сводные метрики. Численные таблицы строятся заново, интерпретация в тексте отчёта относится к исходному эксперименту.
 
 ## Запуск моделей на GPU
 
@@ -74,7 +97,7 @@ python scripts/artifacts.py weights
 python scripts/evaluate.py compare_test_hybrid_post --saved --output reproduction/single
 ```
 
-Последняя команда запускает гибрид после обычного PPO на 30 и 100 картах. Чтобы оценить все шесть опубликованных политик, выполните `python scripts/evaluate.py --saved --output reproduction/released`. Агент выбирает действия стохастически. Аппаратура и порядок формирования батчей могут повлиять на результат.
+Последняя команда запускает гибрид после обычного PPO на 30 и 100 картах. Чтобы оценить шесть опубликованных политик серии GPT-OSS, выполните `python scripts/evaluate.py --saved --output reproduction/released`. Агент выбирает действия стохастически. Аппаратура и порядок формирования батчей могут повлиять на результат.
 
 ### Обучить учеников с нуля
 
@@ -157,17 +180,20 @@ done
 
 ### Серия Qwen
 
-После `prepare-qwen` запустите отдельный набор моделей. Прежние настройки PPO этой серии отличаются от основного сравнения. Соответствующие результаты в отчёте приведены отдельно.
+После `prepare-qwen` запустите отдельный набор моделей. В цикле оценки ниже уберите `--saved`, если проверяете заново обученные веса. Для оценки опубликованных моделей достаточно скачать их через `python scripts/artifacts.py qwen-weights` и выполнить только последний цикл.
 
 ```bash
 for name in gpt2_v2 hnet_v2 hnet_v2s2 hybrid_v2 hybrid_v2s2
 do
   python scripts/train.py "$name"
 done
-for name in ppo5_gpt2 ppo5_hybrid ppo5_hybrid_ratio
+for name in ppo5_gpt2 ppo5_hnet ppo5_hybrid ppo5_hybrid_ratio
 do
   python scripts/train_ppo.py "$name"
 done
-python scripts/evaluate.py eval_pre_hybrid_v2s2
-python scripts/evaluate.py heldout_post5_hybrid
+for model in pre_gpt2_v2 post5_gpt2 pre_hnet_v2s2 post5_hnet pre_hybrid_v2s2 post5_hybrid post5_hybrid_ratio
+do
+  python scripts/evaluate.py "eval_${model}" --saved
+  python scripts/evaluate.py "heldout_${model}" --saved
+done
 ```

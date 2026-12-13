@@ -52,6 +52,11 @@ RELEASED = {
 }
 
 
+RELEASED.update(
+    row["path"] for row in json.loads((ROOT / "configs/qwen_release.json").read_text()).values()
+)
+
+
 def read(path):
     return (ROOT / path).read_text()
 

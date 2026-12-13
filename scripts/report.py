@@ -149,7 +149,8 @@ def compare_pairs(series):
 
 def sequence_table(students):
     rows = []
-    for name, (_, d, _) in students.items():
+    for name, series in students.items():
+        d = series[-2]
         avg = lambda k: decimal(d[k] / d["steps"]) if d.get(k) else "—"
         rows.append(
             [
@@ -180,7 +181,8 @@ def sequence_table(students):
 
 def alignment(students):
     rows = []
-    for name, (_, a, b) in students.items():
+    for name, series in students.items():
+        a, b = series[-2:]
         total = lambda k: a.get(k, 0) + b.get(k, 0)
         rows.append(
             [
@@ -205,7 +207,7 @@ def alignment(students):
 
 def main():
     data = read("results/metrics.json")
-    studies = data["students"]
+    studies = {k: v for k, v in data["students"].items() if k != "H-Net"}
     teachers = data["teachers"]
     extra = data["additional"]
     goals = ["Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]
@@ -226,7 +228,7 @@ def main():
     fields["chart"] = "".join(
         f'<div class="row"><span>{name}</span>{bar(len(v[2]["wins"]), style)}'
         f"<b>{len(v[2]['wins'])}%</b></div>"
-        for (name, v), style in zip(studies.items(), ["pre", "", "pre", "pre", "", "ratio"])
+        for (name, v), style in zip(studies.items(), ["pre", "", "pre", "", "ratio"])
     )
     fields["teachers"] = table(
         ["Учитель", "Промпт", "Успех", "Смерть", "Лимит", "Формат", "Стол с 1 ед. дерева"],
@@ -242,24 +244,153 @@ def main():
             ]
             for label, version, d in [
                 ("Qwen3-8B", "v1", teachers["zero_shot"]),
-                ("Qwen3-8B", "v2", teachers["zero_shot_v2_qwen3_8b"]),
                 ("GPT-OSS-20B", "v1", teachers["zero_shot_gptoss20b_low"]),
                 ("GPT-OSS-20B", "v2", zs),
+                ("Qwen3-8B", "v2", teachers["zero_shot_v2_qwen3_8b"]),
             ]
         ],
     )
-    fields["teacher_goals"] = table(
-        ["Цель", "Zero-shot", "Сбор", "Среднее шагов", "Смерть", "Лимит"],
+    datasets = [("Qwen с планом", teachers["dataset"]), ("GPT-OSS", collected)]
+    fields["map"] = escape("\n".join(data["example"]["input"].splitlines()[4:13]))
+    fields["dataset_stats"] = table(
+        ["Учитель", "Успех", "Смерть", "Лимит", "Медиана ходов", "Повтор запроса", "Формат"],
         [
-            [name, rate(*z[:2]), rate(*c[:2]), decimal(c[2]), *c[3:]]
-            for name, z, c in zip(goals, zs["goals"], collected["goals"])
+            [
+                label,
+                score(r),
+                r["stops"]["death"],
+                r["stops"]["step_limit"],
+                integer(int(r["median"])),
+                integer(r["retried"]),
+                f"{integer(r['valid'])}/{integer(r['steps'])} · {decimal(100 * r['valid'] / r['steps'], 2)}%",
+            ]
+            for label, r in datasets
         ],
     )
-    fields["achievement_chart"] = "".join(
-        f'<div class="ach"><code>{name}</code>{bar(100 * z / 30)}<span>{rate(z, 30)}</span>'
-        f"<span>{rate(c, 1000)}</span></div>"
-        for name, z, c in zip(achievements, zs["achievements"], collected["achievements"])
+    fields["quality"] = table(
+        [
+            "Учитель",
+            "Размер выборки",
+            "Формат",
+            "Можно сверить с картой",
+            "Без противоречий",
+            "Связь с действием по словам",
+        ],
+        [
+            [
+                label,
+                r["sample"],
+                rate(r["sample_valid"], r["sample"]),
+                rate(r["checkable"], r["sample_valid"]),
+                rate(r["grounded"], r["checkable"]),
+                rate(r["explained"], r["sample_valid"]),
+            ]
+            for label, r in datasets
+        ],
     )
+
+    def achievement_chart(zero, demonstrations):
+        ordered = sorted(
+            zip(achievements, zero["achievements"], demonstrations["achievements"], strict=True),
+            key=lambda row: (-row[1], -row[2]),
+        )
+        return "".join(
+            f'<div class="ach"><code>{name}</code>{bar(100 * z / 30)}<span>{rate(z, 30)}</span>'
+            f"<span>{rate(c, 1000)}</span></div>"
+            for name, z, c in ordered
+        )
+
+    fields["achievement_chart"] = achievement_chart(zs, collected)
+    fields["qchart"] = achievement_chart(teachers["zero_shot"], teachers["dataset"])
+    q = data["qwen"]
+    fields["qheld"] = achievement_table(achievements, {k: s[-1] for k, s in q.items()})
+    fields["qtokens"] = sequence_table(q)
+    fields["qalignment"] = alignment(q)
+    fields["qexamples"] = "".join(
+        f"<h4>{escape(k)}</h4><pre>{escape(v[0]['example'])}</pre>" for k, v in q.items()
+    )
+    fields["first_input"] = escape(data["example"]["input"])
+    fields["planner"] = escape(data["planner"]["navigator_note"])
+    fields["planner_answer"] = escape(data["planner"]["raw_response"])
+    fields["qppo"] = table(
+        ["Запуск", "Обновления", "Шаги среды", "Завершено игр", "Часы"],
+        [
+            [
+                name,
+                last["update"],
+                integer(last["env_steps"]),
+                last["episodes"],
+                decimal(last["time"] / 3600, 2),
+            ]
+            for name in ("ppo5_gpt2", "ppo5_hnet", "ppo5_hybrid", "ppo5_hybrid_ratio")
+            for last in [
+                json.loads((ROOT / f"logs/ppo/{name}/updates.jsonl").read_text().splitlines()[-1])
+            ]
+        ],
+    )
+    fields["zero_goals"] = table(
+        ["Учитель", *goals, "Итого"],
+        [
+            [title, *[f"{row[0]}/6" for row in teachers[key]["goals"]], score(teachers[key])]
+            for title, key in [
+                ("Qwen · v1", "zero_shot"),
+                ("GPT-OSS · v1", "zero_shot_gptoss20b_low"),
+                ("GPT-OSS · v2", "zero_shot_v2_gptoss20b_low"),
+                ("Qwen · v2", "zero_shot_v2_qwen3_8b"),
+            ]
+        ],
+    )
+    fields["collection_goals"] = table(
+        ["Цель", "Qwen + планировщик", "Ходов в среднем", "GPT-OSS", "Ходов в среднем"],
+        [
+            [goal, rate(*a[:2]), decimal(a[2]), rate(*b[:2]), decimal(b[2])]
+            for goal, a, b in zip(goals, teachers["dataset"]["goals"], collected["goals"])
+        ],
+    )
+    fields["milestones"] = table(
+        ["Достижение", "Qwen · 30", "Qwen + план · 1 000", "GPT-OSS v2 · 30", "GPT-OSS · 1 000"],
+        [
+            [
+                name,
+                *[
+                    rate(r["achievements"][achievements.index(key)], r["n"])
+                    for r in (teachers["zero_shot"], teachers["dataset"], zs, collected)
+                ],
+            ]
+            for name, key in zip(
+                ["Древесина", *goals],
+                [
+                    "COLLECT_WOOD",
+                    "PLACE_TABLE",
+                    "MAKE_WOOD_PICKAXE",
+                    "COLLECT_STONE",
+                    "MAKE_STONE_PICKAXE",
+                    "COLLECT_IRON",
+                ],
+            )
+        ],
+    )
+    for key, group, i in [
+        ("qgoal", q, -1),
+        ("qsmall", q, -2),
+        ("by_goal", studies, -1),
+        ("small", studies, -2),
+        ("val_goals", studies, 0),
+    ]:
+        fields[key] = table(
+            ["Ученик", *goals, "Всего", "Смерть", "Лимит"],
+            [
+                [
+                    name,
+                    *[f"{row[0]}/{row[1]}" for row in run["goals"]],
+                    score(run),
+                    run["stops"].get("death", 0),
+                    run["stops"].get("step_limit", 0),
+                ]
+                for name, series in group.items()
+                for run in [series[i]]
+            ],
+        )
     fields["teacher_ach"] = achievement_table(
         achievements,
         {
@@ -279,13 +410,12 @@ def main():
             "gpt2_f",
             "hybrid_f_plain",
             "hybrid_f_grid",
-            "hnet_f_grid",
             "gpt2_f_s2",
             "hybrid_f_s2",
             "hybrid_f_grid_pickaxe2",
         ]
     )
-    fields["qtrain"] = prep_table(["gpt2_v2", "hnet_v2s2", "hybrid_v2s2"])
+    fields["qtrain"] = prep_table(["gpt2_v2", "hnet_v2", "hnet_v2s2", "hybrid_v2", "hybrid_v2s2"])
     fields["tokens"] = sequence_table(studies)
     fields["alignment"] = alignment(studies)
     fields["ppo"] = ppo_table()
@@ -294,21 +424,6 @@ def main():
     )
     fields["qwen"] = table(
         ["Модель", "30 карт", "100 карт"], [[k, *map(score, v)] for k, v in data["qwen"].items()]
-    )
-    fields["by_goal"] = table(
-        ["Модель", *goals, "Смерть", "Лимит"],
-        [
-            [
-                k,
-                *[f"{g[0]}/20" for g in s[2]["goals"]],
-                s[2]["stops"]["death"],
-                s[2]["stops"]["step_limit"],
-            ]
-            for k, s in studies.items()
-        ],
-    )
-    fields["small"] = table(
-        ["Модель", *goals], [[k, *[f"{g[0]}/6" for g in s[1]["goals"]]] for k, s in studies.items()]
     )
     fields["filters"] = table(
         ["Обучение GPT-2", "Строк train", "Цель на валидации"],

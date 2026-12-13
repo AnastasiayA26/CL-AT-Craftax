@@ -20,51 +20,79 @@ def flow(data, counts):
     def fraction(run):
         return f"{wins(run)}/{run['n']}"
 
-    teacher = [["Этап", "GPT-OSS-20B", "Qwen3-8B"]]
-    for label, main, other in [
-        ("Zero-shot v1", "zero_shot_gptoss20b_low", "zero_shot"),
-        ("Zero-shot v2", "zero_shot_v2_gptoss20b_low", "zero_shot_v2_qwen3_8b"),
-        ("Сбор демонстраций", "dataset_gptoss", "dataset"),
+    teacher = [["Учитель", "Исходный промпт", "Уточнённая цена верстака", "Сбор", "Обучающих ходов"]]
+    for name, old, updated, collection, n in [
+        ("Qwen3-8B", "zero_shot", "zero_shot_v2_qwen3_8b", "dataset", counts[1]),
+        (
+            "GPT-OSS-20B",
+            "zero_shot_gptoss20b_low",
+            "zero_shot_v2_gptoss20b_low",
+            "dataset_gptoss",
+            counts[0],
+        ),
     ]:
-        teacher.append([label, fraction(t[main]), fraction(t[other])])
-    teacher.extend(
+        teacher.append(
+            [
+                name,
+                fraction(t[old]),
+                fraction(t[updated]),
+                fraction(t[collection])
+                + (" с подсказкой" if collection == "dataset" else " без подсказки"),
+                f"{n:,}".replace(",", " "),
+            ]
+        )
+    stages = [
         [
-            ["Условия сбора", "v2 без подсказок", "v1 с планировщиком"],
-            ["Ходы в обучении после отбора", *[f"{n:,}".replace(",", " ") for n in counts]],
+            "Демонстрации",
+            "Ученик",
+            "8 эпох · 30 карт",
+            "16 эпох · 30 карт",
+            "8 эпох · 100 карт",
+            "16 эпох · 100 карт",
         ]
-    )
-    stages = [["Модель и этап", "Валидация · 200", "Тест · 30", "Отложенные · 100"]]
-    for label, key in [("GPT-2", "gpt2_f"), ("Гибрид", "hybrid_f_grid")]:
-        first = [ab["varf_" + key], *ab["compare_test_stage1_" + key]]
-        stages.append([label + " · 8 эпох", *map(fraction, first)])
-    stages.append(["H-Net · 8 эпох", *map(fraction, s["H-Net"])])
-    for key, label in [("GPT-2", "GPT-2"), ("Hybrid", "Гибрид")]:
-        stages.append([label + " · 16 эпох", *map(fraction, s[key])])
-    changes = [
-        ["Серия", "Политика", "Тест · 30", "Отложенные · 100", "Δ на 100, п.п.", "Валидация · 200"]
     ]
-    for name, group in [("GPT-OSS", s), ("Qwen", q)]:
-        for label, k, after in [
+    for label, model in [("GPT-2", "GPT-2"), ("H-Net", "H-Net"), ("Гибрид", "Hybrid")]:
+        early = data["qwen_early"].get(model, q[model])
+        late = q[model] if model != "GPT-2" else None
+        stages.append(
+            [
+                "Qwen",
+                label,
+                fraction(early[0]),
+                fraction(late[0]) if late else "—",
+                fraction(early[1]),
+                fraction(late[1]) if late else "—",
+            ]
+        )
+    for label, key, model in [("GPT-2", "gpt2_f", "GPT-2"), ("Гибрид", "hybrid_f_grid", "Hybrid")]:
+        first = ab["compare_test_stage1_" + key]
+        stages.append(
+            [
+                "GPT-OSS",
+                label,
+                fraction(first[0]),
+                fraction(s[model][1]),
+                fraction(first[1]),
+                fraction(s[model][2]),
+            ]
+        )
+    changes = [["Демонстрации", "Ученик", "30 карт", "100 карт", "Δ на 100, п.п."]]
+    for name, group in [("Qwen", q), ("GPT-OSS", s)]:
+        for label, key, after in [
             ("GPT-2", "GPT-2", "GPT-2 + PPO"),
+            ("H-Net", "H-Net", "H-Net + PPO"),
             ("Гибрид", "Hybrid", "Hybrid + PPO"),
             ("Гибрид с ratio loss", "Hybrid", "Hybrid + PPO + ratio"),
         ]:
-            before, post = group[k], group[after]
+            if after not in group:
+                continue
+            before, post = group[key], group[after]
 
             def pair(i):
                 assert before[i]["n"] == post[i]["n"]
                 return f"{wins(before[i])} → {wins(post[i])}"
 
-            changes.append(
-                [
-                    name,
-                    label,
-                    pair(-2),
-                    pair(-1),
-                    f"{wins(post[-1]) - wins(before[-1]):+d}",
-                    pair(0) if len(before) == 3 else "—",
-                ]
-            )
+            changes.append([name, label, pair(-2), pair(-1), f"{wins(post[-1]) - wins(before[-1]):+d}"])
     return teacher, stages, changes
 
 
@@ -103,30 +131,47 @@ def track(y, x, w, value, n, color):
 
 def charts(data):
     bars = []
-    for i, (name, runs) in enumerate(data["students"].items()):
-        v = wins(runs[-1])
-        y = 73 + 36 * i
-        color = "#ae522a" if "ratio" in name else "#007765" if "PPO" in name else "#577083"
-        bars.extend(
-            [
-                f'<text x="22" y="{y}">{escape(name)}</text>',
-                track(y, 247, 563, v, 100, color),
-                f'<text x="875" text-anchor="end" y="{y}" font-weight="bold">{v}%</text>',
-            ]
-        )
-    chart_file(CHART, "Выполненные задания на 100 отложенных картах · серия GPT-OSS", 282, bars)
+    for i, (name, model) in enumerate(
+        [("GPT-2", "GPT-2"), ("Гибрид", "Hybrid"), ("Гибрид с ratio loss", "Hybrid + PPO + ratio")]
+    ):
+        y = 105 + i * 64
+        before = wins(data["students"][model.split(" +")[0]][-1])
+        after = wins(data["students"][model if "ratio" in model else model + " + PPO"][-1])
+        color = "#ae522a" if "ratio" in model else "#007765"
+        bars += [
+            f'<text x="22" y="{y}" font-weight="bold">{name}</text>',
+            track(y - 11, 225, 506, before, 100, "#577083"),
+            track(y + 10, 225, 506, after, 100, color),
+            f'<text x="746" y="{y - 11}">{before}%</text>',
+            f'<text x="746" y="{y + 10}">{after}%</text>',
+            f'<text x="876" y="{y}" font-weight="bold" text-anchor="end">{after - before:+d} п.п.</text>',
+        ]
+    bars.append(
+        '<text x="22" y="61" font-size="15">В каждой паре верхняя полоса показывает результат до PPO, нижняя — после.</text>'
+    )
+    chart_file(CHART, "Как изменился результат на 100 картах после PPO · GPT-OSS", 270, bars)
     t = data["teachers"]
+    for path, model, zkey, dkey in [
+        (BADGES, "GPT-OSS-20B · уточнённый промпт", "zero_shot_v2_gptoss20b_low", "dataset_gptoss"),
+        (
+            "results/zero_shot/qwen.svg",
+            "Qwen3-8B · при сборе использовался планировщик",
+            "zero_shot",
+            "dataset",
+        ),
+    ]:
+        badge_chart(data["achievements"], t[zkey], t[dkey], path, model)
+
+
+def badge_chart(names, zero, corpus, path, model):
     rows = [
         '<g font-weight="bold"><text x="22" y="69">Достижение</text><text x="328" y="69">Получено / пропущено</text><text x="620" y="69">Zero-shot</text><text x="770" y="69">Сбор</text></g>'
     ]
-    for i, (name, z, c) in enumerate(
-        zip(
-            data["achievements"],
-            t["zero_shot_v2_gptoss20b_low"]["achievements"],
-            t["dataset_gptoss"]["achievements"],
-            strict=True,
-        )
-    ):
+    ordered = sorted(
+        zip(names, zero["achievements"], corpus["achievements"], strict=True),
+        key=lambda row: (-row[1], -row[2]),
+    )
+    for i, (name, z, c) in enumerate(ordered):
         y = 105 + i * 31
         rows.extend(
             [
@@ -137,9 +182,9 @@ def charts(data):
             ]
         )
     chart_file(
-        BADGES,
-        "GPT-OSS-20B · достижения в играх с промптом v2",
-        105 + 31 * len(data["achievements"]),
+        path,
+        model,
+        105 + 31 * len(names),
         rows,
     )
 
@@ -152,6 +197,12 @@ def github_view(html):
     body = re.sub(
         r"<figure>.*?</figure>",
         f"\n\n![Успех до и после PPO на 100 картах]({CHART})\n\n",
+        body,
+        flags=re.S,
+    )
+    body = re.sub(
+        r'<div class="scroll" data-series="qwen"><div class="ach">.*?</details>',
+        "\n\n![67 достижений Qwen](results/zero_shot/qwen.svg)\n\n</details>",
         body,
         flags=re.S,
     )

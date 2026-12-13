@@ -9,7 +9,7 @@ import re
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 
-from audit import FINAL
+from audit import FINAL, QWEN, EARLY, GOAL_IDS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,7 +48,7 @@ def check_links():
     check(len(re.findall(r"^\|(?:---\|)+$", md, re.M)) == page.tables, "Markdown tables")
     check(md.count("<details") == md.count("</details>") and "</pre>" not in md, "Markdown sections")
     check(md.count("```text") == (ROOT / "report.html").read_text().count("<pre>"), "Markdown examples")
-    for path, n in [("ppo/comparison", 6), ("zero_shot/achievements", 67)]:
+    for path, n in [("ppo/comparison", 6), ("zero_shot/achievements", 67), ("zero_shot/qwen", 67)]:
         file = f"results/{path}.svg"
         check(file in md and len(ET.parse(ROOT / file).findall(".//{*}rect")) == 2 * n + 1, file)
     for doc in ("README.md", "REPORT.md", "ARTIFACTS.md", "results/README.md", "report.html"):
@@ -77,7 +77,7 @@ def outcomes():
         ("collection", 2000),
         ("pretraining", 990),
         ("ppo", 990),
-        ("ablation_studies", 6700),
+        ("ablation_studies", 7090),
     ):
         with (ROOT / "results" / stage / "episodes.csv").open(newline="") as src:
             records = list(csv.DictReader(src))
@@ -108,6 +108,13 @@ def main():
         check(sum(int(g["steps"]) for g in games) == metrics["steps"], run)
         check(Counter(g["stop"] for g in games) == metrics["stops"], run)
         check([badges[a] for a in data["achievements"]] == metrics["achievements"], run)
+        for goal, by_goal in zip(GOAL_IDS, metrics["goals"], strict=True):
+            group = [g for g in games if g["goal"] == goal]
+            check([sum(int(g["success"]) for g in group), len(group)] == by_goal[:2], (run, goal))
+            check(
+                [sum(g["stop"] == k for g in group) for k in ("death", "step_limit")] == by_goal[3:],
+                (run, goal, "stops"),
+            )
         checked.update((run, seed) for seed in subset)
 
     for name, m in data["teachers"].items():
@@ -118,26 +125,78 @@ def main():
         compare("compare_test_" + slug, test, range(30000, 30030))
         compare("compare_test_" + slug, held, range(20900, 21000))
         print(f"{name}: {len(val['wins'])}/200, {len(test['wins'])}/30, {len(held['wins'])}/100")
-    for name, slug in zip(
-        FINAL,
-        [
-            "pre_gpt2_v2",
-            "post5_gpt2",
-            "pre_hnet_v2s2",
-            "pre_hybrid_v2s2",
-            "post5_hybrid",
-            "post5_hybrid_ratio",
-        ],
-    ):
-        compare("eval_" + slug, data["qwen"][name][0])
-        compare("heldout_" + slug, data["qwen"][name][1])
+    for key, group in (("qwen", QWEN), ("qwen_early", EARLY)):
+        for name, slug in group.items():
+            short, held = data[key][name]
+            compare("eval_" + slug, short, range(30000, 30030))
+            compare("heldout_" + slug, held, range(20900, 21000))
+            print(f"{key} {name}: {len(short['wins'])}/30, {len(held['wins'])}/100")
+    for group in ("qwen", "students"):
+        for name, series in data[group].items():
+            check(
+                series[-2]["example"] and series[-2]["input_tokens"] and series[-2]["output_tokens"],
+                (group, name),
+            )
+    check(
+        data["example"]["seed"] == 30000
+        and data["example"]["input"] in (ROOT / "REPORT.md").read_text(),
+        "source map",
+    )
+    check(
+        data["example"]["input"].splitlines()[8] == ".....@...._"
+        and data["example"]["input"].splitlines()[6][5] == "T",
+        "map geometry",
+    )
+    check(
+        "H-Net"
+        not in (ROOT / "REPORT.md").read_text().split("## 6. Где гибрид")[1].split("## 7. Стало")[0],
+        "GPT-OSS policy selection",
+    )
+    prompts = {
+        p.stem: json.loads(p.read_text()).get("system_prompt")
+        for p in (ROOT / "configs/teachers").glob("*.json")
+        if p.stem != "allocation"
+    }
+    v1 = prompts["zero_shot"]
+    v2 = prompts["zero_shot_v2_qwen3_8b"]
+    check(v1 == prompts["zero_shot_gptoss20b_low"], "base prompts")
+    check(v2 == prompts["zero_shot_v2_gptoss20b_low"] == prompts["dataset_gptoss"], "collection prompt")
+    check(
+        v1.replace("needs wood)", "needs 2 wood)").replace(
+            "A crafting table costs wood", "A crafting table costs 2 wood"
+        )
+        == v2,
+        "exact v2 change",
+    )
+    for file, entry in read("configs/qwen_release.json").items():
+        check(
+            any(
+                read("configs/evaluation/eval_" + slug + ".json")["ckpt"] == entry["path"]
+                and read("configs/evaluation/heldout_" + slug + ".json")["ckpt"] == entry["path"]
+                for slug in QWEN.values()
+            ),
+            file,
+        )
     for name, m in data["additional"].items():
         if isinstance(m, list):
             compare(name, m[0], range(30000, 30030))
             compare(name, m[1], range(20900, 21000))
         else:
             compare(name, m)
-    check(len(checked) == 10800, "episode coverage")
+    check(len(checked) == 11190 == sum(map(len, rows.values())), "episode coverage")
+    for name in ("ppo5_gpt2", "ppo5_hnet", "ppo5_hybrid", "ppo5_hybrid_ratio"):
+        cfg = read(f"configs/ppo/{name}.json")
+        logs = [
+            json.loads(line)
+            for line in (ROOT / f"logs/ppo/{name}/updates.jsonl").read_text().splitlines()
+        ]
+        check(len(logs) == 24 and logs[-1]["env_steps"] == cfg["budget"] == 24576, name)
+        check(logs[-1]["episodes"] == len(read(f"logs/ppo/{name}/episodes.json")), name)
+    check(
+        read("configs/ppo/ppo5_hybrid.json")["ckpt"]
+        == read("configs/ppo/ppo5_hybrid_ratio.json")["ckpt"],
+        "Qwen hybrid start",
+    )
     for name in ("compare_ppo_gpt2", "compare_ppo_hybrid", "compare_ppo_hybrid_ratio"):
         cfg = read(f"configs/ppo/{name}.json")
         logs = [
@@ -152,7 +211,7 @@ def main():
     ratio = read("configs/ppo/compare_ppo_hybrid_ratio.json")
     check(base["ckpt"] == ratio["ckpt"] and base["seed"] == ratio["seed"], "hybrid initialization")
     check(base["lam"] == 0 and ratio["lam"] == 0.03 and ratio["ratio_N"] == 4, "ratio loss")
-    print(f"Verified {len(checked)} games, {len(rows)} runs and all three main PPO logs.")
+    print(f"Verified {len(checked)} games, {len(rows)} runs and all seven reported PPO logs.")
 
 
 if __name__ == "__main__":

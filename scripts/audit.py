@@ -28,6 +28,17 @@ FINAL = {
     "Hybrid + PPO": ("compare_val_hybrid_post", "hybrid_post"),
     "Hybrid + PPO + ratio": ("compare_val_hybrid_ratio_post", "hybrid_ratio_post"),
 }
+QWEN = {
+    "GPT-2": "pre_gpt2_v2",
+    "GPT-2 + PPO": "post5_gpt2",
+    "H-Net": "pre_hnet_v2s2",
+    "H-Net + PPO": "post5_hnet",
+    "Hybrid": "pre_hybrid_v2s2",
+    "Hybrid + PPO": "post5_hybrid",
+    "Hybrid + PPO + ratio": "post5_hybrid_ratio",
+}
+EARLY = {"H-Net": "pre_hnet_v2", "Hybrid": "pre_hybrid_v2"}
+SUPPLEMENT = {"post5_hnet", *EARLY.values()}
 TEACHERS = [
     "zero_shot",
     "zero_shot_v2_qwen3_8b",
@@ -176,6 +187,8 @@ def summarize(run, seeds, writer, reference=None):
         )
     goals = []
     for group in by_goal.values():
+        if not group:
+            continue
         goals.append(
             [
                 sum(x[0] for x in group),
@@ -194,6 +207,93 @@ def summarize(run, seeds, writer, reference=None):
         median=statistics.median(lengths),
         example=example,
         **stats,
+    )
+
+
+def supplementary(run, seeds, writer, reference):
+    """Use the compact per-game records for the six extra evaluations when raw traces are absent."""
+    import io
+
+    path = RESULTS / "qwen" / f"{run}.csv"
+    path.parent.mkdir(exist_ok=True)
+    records = []
+    if (LOCAL / "runs" / run / "episodes").is_dir():
+        for seed in seeds:
+            buffer = io.StringIO()
+            m = summarize(run, [seed], csv.writer(buffer), reference)
+            fields = next(csv.reader(io.StringIO(buffer.getvalue())))
+            counters = (
+                "valid",
+                "input_tokens",
+                "output_tokens",
+                "input_chunks",
+                "output_chunks",
+                "first_valid",
+                "explained",
+                "checkable",
+                "grounded",
+            )
+            records.append(
+                dict(
+                    zip(("run", "seed", "goal", "success", "steps", "stop", "achievements"), fields),
+                    **{k: m.get(k, 0) for k in counters},
+                    example=m["example"] or "",
+                )
+            )
+        with path.open("w", newline="") as out:
+            export = csv.DictWriter(out, fieldnames=records[0].keys(), lineterminator="\n")
+            export.writeheader()
+            export.writerows(records)
+    with path.open(newline="") as source:
+        records = list(csv.DictReader(source))
+    assert [int(r["seed"]) for r in records] == list(seeds)
+    badges, totals, stops = Counter(), Counter(), Counter()
+    wins, lengths = [], []
+    by_goal = {g: [] for g in GOAL_IDS}
+    for r in records:
+        seed, length = int(r["seed"]), int(r["steps"])
+        assert r["run"] == run and r["goal"] == goal_of(seed) and 0 < length <= 300
+        writer.writerow(
+            [r[k] for k in ("run", "seed", "goal", "success", "steps", "stop", "achievements")]
+        )
+        if r["success"] == "1":
+            wins.append(seed)
+        lengths.append(length)
+        by_goal[r["goal"]].append((int(r["success"]), length, r["stop"]))
+        stops[r["stop"]] += 1
+        badges.update(set(r["achievements"].split("|")) - {""})
+        for k in (
+            "steps",
+            "valid",
+            "input_tokens",
+            "output_tokens",
+            "input_chunks",
+            "output_chunks",
+            "first_valid",
+            "explained",
+            "checkable",
+            "grounded",
+        ):
+            totals[k] += int(r[k])
+    goals = [
+        [
+            sum(x[0] for x in group),
+            len(group),
+            round(statistics.mean(x[1] for x in group), 1),
+            sum(x[2] == "death" for x in group),
+            sum(x[2] == "step_limit" for x in group),
+        ]
+        for group in by_goal.values()
+    ]
+    return dict(
+        n=len(seeds),
+        wins=wins,
+        goals=goals,
+        achievements=[badges[a] for a in ACHIEVEMENT_NAMES],
+        stops=stops,
+        median=statistics.median(lengths),
+        example=records[0]["example"] or None,
+        **totals,
     )
 
 
@@ -233,6 +333,11 @@ def main():
         seed: load("zero_shot_v2_gptoss20b_low" if seed >= 30000 else "dataset_gptoss", seed)["steps"][0]
         for seed in ZERO_SHOT + TEST
     }
+    qref = {
+        seed: load("zero_shot" if seed >= 30000 else "dataset", seed)["steps"][0]
+        for seed in ZERO_SHOT + TEST
+    }
+    assert all(ref[seed]["slm_input"] == qref[seed]["slm_input"] for seed in ref)
     prompt = lambda run: json.loads((ROOT / "configs/teachers" / f"{run}.json").read_text())[
         "system_prompt"
     ]
@@ -245,6 +350,9 @@ def main():
         "teachers": {},
         "students": {},
         "qwen": {},
+        "qwen_early": {},
+        "example": {"seed": 30000, "input": ref[30000]["slm_input"]},
+        "planner": {k: qref[20900][k] for k in ("navigator_action", "navigator_note", "raw_response")},
         "additional": {},
     }
     with (AUDIT / "episodes.csv").open("w", newline="") as f:
@@ -261,21 +369,13 @@ def main():
                 summarize(run, ZERO_SHOT, writer, ref),
                 summarize(run, TEST, writer, ref),
             ]
-        for label, slug in zip(
-            FINAL,
-            [
-                "pre_gpt2_v2",
-                "post5_gpt2",
-                "pre_hnet_v2s2",
-                "pre_hybrid_v2s2",
-                "post5_hybrid",
-                "post5_hybrid_ratio",
-            ],
-        ):
-            results["qwen"][label] = [
-                summarize("eval_" + slug, ZERO_SHOT, writer),
-                summarize("heldout_" + slug, TEST, writer),
-            ]
+        for key, group in (("qwen", QWEN), ("qwen_early", EARLY)):
+            for label, slug in group.items():
+                evaluate = supplementary if slug in SUPPLEMENT else summarize
+                results[key][label] = [
+                    evaluate("eval_" + slug, ZERO_SHOT, writer, qref),
+                    evaluate("heldout_" + slug, TEST, writer, qref),
+                ]
         extra = results["additional"]
         for run in (
             "varf_gpt2_f varf_hybrid_f_grid varf_hybrid_f_plain varf_hybrid_f_grid_pickaxe2 "
