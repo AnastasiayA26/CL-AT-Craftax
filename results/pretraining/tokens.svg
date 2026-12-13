@@ -1,49 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" width="900" height="425" role="img">
-<title>Длина последовательности для центральной сети до PPO</title><desc>Раздельная шкала для входа и ответа. Показаны средние по игровым ходам в каждой серии.</desc>
-<rect x="0" y="0" width="900.000" height="425" rx="12" fill="#f5f8f7"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="24" y="36" text-anchor="start" font-size="23" font-weight="700" fill="#14363c">Длина последовательности для центральной сети до PPO</text>
-<text x="24" y="63" text-anchor="start" font-size="17" font-weight="400" fill="#456069">На один ход в 30 играх. Для GPT-2 считаю BPE-токены, для остальных моделей — чанки.</text>
-<text x="240" y="101" text-anchor="start" font-size="17" font-weight="700" fill="#14363c">Вход</text>
-<text x="565" y="101" text-anchor="start" font-size="17" font-weight="700" fill="#14363c">Ответ</text>
-<rect x="24" y="117" width="852.000" height="1" rx="0" fill="#d7e3e3"/>
-<text x="24" y="141" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">Qwen</text>
-<text x="24" y="170" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">GPT-2</text>
-<rect x="240" y="157" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="240" y="157" width="182.233" height="14" rx="4" fill="#375f95"/>
-<text x="530" y="170" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">322,5</text>
-<rect x="565" y="157" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="565" y="157" width="155.174" height="14" rx="4" fill="#375f95"/>
-<text x="855" y="170" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">48,1</text>
-<text x="24" y="204" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">H-Net</text>
-<rect x="240" y="191" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="240" y="191" width="206.205" height="14" rx="4" fill="#007766"/>
-<text x="530" y="204" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">365,0</text>
-<rect x="565" y="191" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="565" y="191" width="174.646" height="14" rx="4" fill="#007766"/>
-<text x="855" y="204" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">54,1</text>
-<text x="24" y="238" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">Гибрид</text>
-<rect x="240" y="225" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="240" y="225" width="208.756" height="14" rx="4" fill="#007766"/>
-<text x="530" y="238" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">369,5</text>
-<rect x="565" y="225" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="565" y="225" width="164.750" height="14" rx="4" fill="#007766"/>
-<text x="855" y="238" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">51,0</text>
-<rect x="24" y="267" width="852.000" height="1" rx="0" fill="#d7e3e3"/>
-<text x="24" y="291" text-anchor="start" font-size="18" font-weight="700" fill="#14363c">GPT-OSS</text>
-<text x="24" y="320" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">GPT-2</text>
-<rect x="240" y="307" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="240" y="307" width="184.933" height="14" rx="4" fill="#375f95"/>
-<text x="530" y="320" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">327,3</text>
-<rect x="565" y="307" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="565" y="307" width="196.996" height="14" rx="4" fill="#375f95"/>
-<text x="855" y="320" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">61,0</text>
-<text x="24" y="354" text-anchor="start" font-size="17" font-weight="400" fill="#14363c">Гибрид</text>
-<rect x="240" y="341" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="240" y="341" width="209.160" height="14" rx="4" fill="#007766"/>
-<text x="530" y="354" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">370,2</text>
-<rect x="565" y="341" width="226.000" height="14" rx="4" fill="#dfe8e7"/>
-<rect x="565" y="341" width="183.257" height="14" rx="4" fill="#007766"/>
-<text x="855" y="354" text-anchor="end" font-size="17" font-weight="700" fill="#14363c">56,8</text>
-<text x="24" y="401" text-anchor="start" font-size="16" font-weight="400" fill="#456069">Шкала входа 0–400 позиций, ответа 0–70. Байты и суммарные длины приведены в таблицах.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 485" width="900" height="485" role="img">
+<title>Сколько позиций обрабатывала центральная сеть</title><desc>Раздельная шкала для входа и ответа. Показаны средние по игровым ходам в каждой серии.</desc>
+<rect x="0" y="0" width="900.000" height="485" fill="#fff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Liberation Mono, Consolas, monospace">
+<text x="450" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#151416">Сколько позиций обрабатывала центральная сеть</text>
+<text x="450" y="67" text-anchor="middle" font-size="15" font-weight="400" fill="#535155">Среднее за ход до PPO на 30 картах. У входа и ответа разные шкалы.</text>
+<text x="330" y="107" text-anchor="middle" font-size="18" font-weight="700" fill="#151416">Вход</text>
+<line x1="205" y1="124" x2="205" y2="392" stroke="#151416" stroke-width="1"/>
+<text x="205" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">0</text>
+<line x1="267.5" y1="124" x2="267.5" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="267.5" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">100</text>
+<line x1="330" y1="124" x2="330" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="330" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">200</text>
+<line x1="392.5" y1="124" x2="392.5" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="392.5" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">300</text>
+<line x1="455" y1="124" x2="455" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="455" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">400</text>
+<line x1="205" y1="392" x2="455" y2="392" stroke="#151416" stroke-width="1.3"/>
+<text x="686" y="107" text-anchor="middle" font-size="18" font-weight="700" fill="#151416">Ответ</text>
+<line x1="561" y1="124" x2="561" y2="392" stroke="#151416" stroke-width="1"/>
+<text x="561" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">0</text>
+<line x1="623.5" y1="124" x2="623.5" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="623.5" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">20</text>
+<line x1="686" y1="124" x2="686" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="686" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">40</text>
+<line x1="748.5" y1="124" x2="748.5" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="748.5" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">60</text>
+<line x1="811" y1="124" x2="811" y2="392" stroke="#a3a1a3" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="811" y="414" text-anchor="middle" font-size="14" font-weight="400" fill="#151416">80</text>
+<line x1="561" y1="392" x2="811" y2="392" stroke="#151416" stroke-width="1.3"/>
+<text x="23" y="156" text-anchor="start" font-size="16" font-weight="700" fill="#151416">Qwen</text>
+<text x="184" y="156" text-anchor="end" font-size="16" font-weight="400" fill="#151416">GPT-2</text>
+<rect x="205" y="142" width="201.585" height="18" fill="#ed3034"/>
+<text x="515" y="156" text-anchor="end" font-size="16" font-weight="700" fill="#151416">322,5</text>
+<rect x="561" y="142" width="150.197" height="18" fill="#ed3034"/>
+<text x="871" y="156" text-anchor="end" font-size="16" font-weight="700" fill="#151416">48,1</text>
+<text x="184" y="204" text-anchor="end" font-size="16" font-weight="400" fill="#151416">H-Net</text>
+<rect x="205" y="190" width="228.103" height="18" fill="#841b24"/>
+<text x="515" y="204" text-anchor="end" font-size="16" font-weight="700" fill="#151416">365,0</text>
+<rect x="561" y="190" width="169.043" height="18" fill="#841b24"/>
+<text x="871" y="204" text-anchor="end" font-size="16" font-weight="700" fill="#151416">54,1</text>
+<text x="184" y="252" text-anchor="end" font-size="16" font-weight="400" fill="#151416">Гибрид</text>
+<rect x="205" y="238" width="230.925" height="18" fill="#841b24"/>
+<text x="515" y="252" text-anchor="end" font-size="16" font-weight="700" fill="#151416">369,5</text>
+<rect x="561" y="238" width="159.465" height="18" fill="#841b24"/>
+<text x="871" y="252" text-anchor="end" font-size="16" font-weight="700" fill="#151416">51,0</text>
+<text x="23" y="317" text-anchor="start" font-size="16" font-weight="700" fill="#151416">GPT-OSS</text>
+<text x="184" y="317" text-anchor="end" font-size="16" font-weight="400" fill="#151416">GPT-2</text>
+<rect x="205" y="303" width="204.572" height="18" fill="#ed3034"/>
+<text x="515" y="317" text-anchor="end" font-size="16" font-weight="700" fill="#151416">327,3</text>
+<rect x="561" y="303" width="190.676" height="18" fill="#ed3034"/>
+<text x="871" y="317" text-anchor="end" font-size="16" font-weight="700" fill="#151416">61,0</text>
+<text x="184" y="365" text-anchor="end" font-size="16" font-weight="400" fill="#151416">Гибрид</text>
+<rect x="205" y="351" width="231.372" height="18" fill="#841b24"/>
+<text x="515" y="365" text-anchor="end" font-size="16" font-weight="700" fill="#151416">370,2</text>
+<rect x="561" y="351" width="177.378" height="18" fill="#841b24"/>
+<text x="871" y="365" text-anchor="end" font-size="16" font-weight="700" fill="#151416">56,8</text>
+<line x1="23" y1="279" x2="874" y2="279" stroke="#d9d7da" stroke-width="1"/>
+<line x1="200" y1="454" x2="232" y2="454" stroke="#ed3034" stroke-width="8"/>
+<text x="243" y="459" text-anchor="start" font-size="16" font-weight="400" fill="#151416">BPE-токены GPT-2</text>
+<line x1="462" y1="454" x2="494" y2="454" stroke="#841b24" stroke-width="8"/>
+<text x="505" y="459" text-anchor="start" font-size="16" font-weight="400" fill="#151416">Чанки H-Net и гибрида</text>
 </g></svg>

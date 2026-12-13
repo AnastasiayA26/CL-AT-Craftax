@@ -7,7 +7,7 @@ from pathlib import Path
 from string import Template
 
 from report_figures import render
-from report_views import charts, flow, github_view, update_table, write_summary
+from report_views import flow, github_view, update_table, write_summary
 from sampling import FILTERS, load_trials
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,10 +44,6 @@ def table(headers, rows):
         items.append("</tr>")
     items.append("</tbody></table></div>")
     return "".join(items)
-
-
-def bar(percent, style=""):
-    return f'<span class="track {style}"><i style="width:{percent:.5f}%"></i></span>'
 
 
 def comparison(data):
@@ -306,14 +302,8 @@ def main():
             for info in [read("results/pretraining/training.json")[run]]
         ],
     )
-    charts(data)
     fields["scores"] = comparison(studies)
     fields["paired"] = compare_pairs(studies)
-    fields["chart"] = "".join(
-        f'<div class="row"><span>{name}</span>{bar(len(v[2]["wins"]), style)}'
-        f"<b>{len(v[2]['wins'])}%</b></div>"
-        for (name, v), style in zip(studies.items(), ["pre", "", "pre", "", "ratio"])
-    )
     fields["teachers"] = table(
         ["Учитель", "Промпт", "Успех", "Смерть", "Лимит", "Формат", "Стол с 1 ед. дерева"],
         [
@@ -373,19 +363,6 @@ def main():
         ],
     )
 
-    def achievement_chart(zero, demonstrations):
-        ordered = sorted(
-            zip(achievements, zero["achievements"], demonstrations["achievements"], strict=True),
-            key=lambda row: (-row[1], -row[2]),
-        )
-        return "".join(
-            f'<div class="ach"><code>{name}</code>{bar(100 * z / 30)}<span>{rate(z, 30)}</span>'
-            f"<span>{rate(c, 1000)}</span></div>"
-            for name, z, c in ordered
-        )
-
-    fields["achievement_chart"] = achievement_chart(zs, collected)
-    fields["qchart"] = achievement_chart(teachers["zero_shot"], teachers["dataset"])
     q = data["qwen"]
     fields["qheld"] = achievement_table(achievements, {k: s[-1] for k, s in q.items()})
     fields["qtokens"] = sequence_table(q)

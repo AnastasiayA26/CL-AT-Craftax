@@ -107,6 +107,9 @@ def check_figures(data):
     html = (ROOT / "report.html").read_text()
     md = (ROOT / "REPORT.md").read_text()
     for path in (
+        "ppo/comparison",
+        "zero_shot/achievements",
+        "zero_shot/qwen",
         "qwen/token-boundaries",
         "pretraining/tokens",
         "pretraining/loss",
@@ -154,7 +157,7 @@ def check_figures(data):
         rows = data["qwen_early"].get(name, data["qwen"][name])
         check([r["n"] for r in rows] == [30, 100], name)
     check("200 карт" in md and "155/200" in md and "144/200" in md, "validation explanation")
-    print("Verified five new figures, validation results and three boundary traces.")
+    print("Verified eight figures, validation results and three boundary traces.")
 
 
 def check_sampling(rows):

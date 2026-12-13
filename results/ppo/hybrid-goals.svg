@@ -1,52 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 418" width="900" height="418" role="img">
-<title>Где гибрид получил 22 дополнительные победы</title><desc>Разница после PPO по пяти целям равна 0, −1, +8, +9 и +6 побед.</desc>
-<rect x="0" y="0" width="900.000" height="418" rx="12" fill="#f5f8f7"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="24" y="36" text-anchor="start" font-size="23" font-weight="700" fill="#14363c">Где гибрид получил 22 дополнительные победы</text>
-<text x="24" y="65" text-anchor="start" font-size="17" font-weight="400" fill="#456069">Гибрид на демонстрациях GPT-OSS   /   100 отложенных карт   /   20 попыток на цель</text>
-<text x="318" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#14363c">До PPO</text>
-<text x="491" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#14363c">PPO</text>
-<text x="664" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#14363c">PPO + ratio loss</text>
-<text x="813" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#456069">PPO − до</text>
-<text x="24" y="152" text-anchor="start" font-size="18" font-weight="400" fill="#14363c">Верстак</text>
-<rect x="236" y="125" width="164.000" height="42" rx="5" fill="#0c6b5e"/>
-<text x="318" y="153" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
-<rect x="409" y="125" width="164.000" height="42" rx="5" fill="#0c6b5e"/>
-<text x="491" y="153" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
-<rect x="582" y="125" width="164.000" height="42" rx="5" fill="#0c6b5e"/>
-<text x="664" y="153" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
-<text x="813" y="152" text-anchor="middle" font-size="19" font-weight="700" fill="#456069">0</text>
-<text x="24" y="201" text-anchor="start" font-size="18" font-weight="400" fill="#14363c">Деревянная кирка</text>
-<rect x="236" y="174" width="164.000" height="42" rx="5" fill="#006456"/>
-<text x="318" y="202" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">20</text>
-<rect x="409" y="174" width="164.000" height="42" rx="5" fill="#0c6b5e"/>
-<text x="491" y="202" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
-<rect x="582" y="174" width="164.000" height="42" rx="5" fill="#0c6b5e"/>
-<text x="664" y="202" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
-<text x="813" y="201" text-anchor="middle" font-size="19" font-weight="700" fill="#a74b29">-1</text>
-<text x="24" y="250" text-anchor="start" font-size="18" font-weight="400" fill="#14363c">Камень</text>
-<rect x="236" y="223" width="164.000" height="42" rx="5" fill="#c9dfdb"/>
-<text x="318" y="251" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">3</text>
-<rect x="409" y="223" width="164.000" height="42" rx="5" fill="#6aa59d"/>
-<text x="491" y="251" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">11</text>
-<rect x="582" y="223" width="164.000" height="42" rx="5" fill="#53978d"/>
-<text x="664" y="251" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">13</text>
-<text x="813" y="250" text-anchor="middle" font-size="19" font-weight="700" fill="#007766">+8</text>
-<text x="24" y="299" text-anchor="start" font-size="18" font-weight="400" fill="#14363c">Каменная кирка</text>
-<rect x="236" y="272" width="164.000" height="42" rx="5" fill="#b1d1cc"/>
-<text x="318" y="300" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">5</text>
-<rect x="409" y="272" width="164.000" height="42" rx="5" fill="#479085"/>
-<text x="491" y="300" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">14</text>
-<rect x="582" y="272" width="164.000" height="42" rx="5" fill="#5e9e95"/>
-<text x="664" y="300" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">12</text>
-<text x="813" y="299" text-anchor="middle" font-size="19" font-weight="700" fill="#007766">+9</text>
-<text x="24" y="348" text-anchor="start" font-size="18" font-weight="400" fill="#14363c">Железо</text>
-<rect x="236" y="321" width="164.000" height="42" rx="5" fill="#c9dfdb"/>
-<text x="318" y="349" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">3</text>
-<rect x="409" y="321" width="164.000" height="42" rx="5" fill="#82b4ac"/>
-<text x="491" y="349" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">9</text>
-<rect x="582" y="321" width="164.000" height="42" rx="5" fill="#bdd8d4"/>
-<text x="664" y="349" text-anchor="middle" font-size="20" font-weight="700" fill="#08282e">4</text>
-<text x="813" y="348" text-anchor="middle" font-size="19" font-weight="700" fill="#007766">+6</text>
-<text x="24" y="393" text-anchor="start" font-size="16" font-weight="400" fill="#456069">Чем темнее ячейка, тем больше побед. Справа — изменение после обычного PPO.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 449" width="900" height="449" role="img">
+<title>Какие задания дали гибриду 22 дополнительные победы</title><desc>Разница после PPO по пяти целям равна 0, −1, +8, +9 и +6 побед.</desc>
+<rect x="0" y="0" width="900.000" height="449" fill="#fff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Liberation Mono, Consolas, monospace">
+<text x="450" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#151416">Какие задания дали гибриду 22 дополнительные победы</text>
+<text x="450" y="69" text-anchor="middle" font-size="15" font-weight="400" fill="#535155">Гибрид на данных GPT-OSS  ·  100 отложенных карт  ·  20 попыток на цель</text>
+<text x="302" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="#151416">До PPO</text>
+<text x="480" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="#151416">PPO</text>
+<text x="658" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="#151416">PPO + ratio loss</text>
+<text x="817" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="#151416">Прирост</text>
+<text x="24" y="160" text-anchor="start" font-size="17" font-weight="400" fill="#151416">Верстак</text>
+<rect x="216" y="130" width="172.000" height="47" fill="#821929"/>
+<text x="302" y="161" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
+<rect x="394" y="130" width="172.000" height="47" fill="#821929"/>
+<text x="480" y="161" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
+<rect x="572" y="130" width="172.000" height="47" fill="#821929"/>
+<text x="658" y="161" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
+<text x="817" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#151416">0</text>
+<text x="24" y="213" text-anchor="start" font-size="17" font-weight="400" fill="#151416">Деревянная кирка</text>
+<rect x="216" y="183" width="172.000" height="47" fill="#7b0d1e"/>
+<text x="302" y="214" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">20</text>
+<rect x="394" y="183" width="172.000" height="47" fill="#821929"/>
+<text x="480" y="214" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
+<rect x="572" y="183" width="172.000" height="47" fill="#821929"/>
+<text x="658" y="214" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">19</text>
+<text x="817" y="213" text-anchor="middle" font-size="19" font-weight="700" fill="#151416">-1</text>
+<text x="24" y="266" text-anchor="start" font-size="17" font-weight="400" fill="#151416">Камень</text>
+<rect x="216" y="236" width="172.000" height="47" fill="#ebd2d4"/>
+<text x="302" y="267" text-anchor="middle" font-size="20" font-weight="700" fill="#11070a">3</text>
+<rect x="394" y="236" width="172.000" height="47" fill="#b6757e"/>
+<text x="480" y="267" text-anchor="middle" font-size="20" font-weight="700" fill="#11070a">11</text>
+<rect x="572" y="236" width="172.000" height="47" fill="#a95e69"/>
+<text x="658" y="267" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">13</text>
+<text x="817" y="266" text-anchor="middle" font-size="19" font-weight="700" fill="#151416">+8</text>
+<text x="24" y="319" text-anchor="start" font-size="17" font-weight="400" fill="#151416">Каменная кирка</text>
+<rect x="216" y="289" width="172.000" height="47" fill="#debbbe"/>
+<text x="302" y="320" text-anchor="middle" font-size="20" font-weight="700" fill="#11070a">5</text>
+<rect x="394" y="289" width="172.000" height="47" fill="#a3535e"/>
+<text x="480" y="320" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">14</text>
+<rect x="572" y="289" width="172.000" height="47" fill="#b06a74"/>
+<text x="658" y="320" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">12</text>
+<text x="817" y="319" text-anchor="middle" font-size="19" font-weight="700" fill="#151416">+9</text>
+<text x="24" y="372" text-anchor="start" font-size="17" font-weight="400" fill="#151416">Железо</text>
+<rect x="216" y="342" width="172.000" height="47" fill="#ebd2d4"/>
+<text x="302" y="373" text-anchor="middle" font-size="20" font-weight="700" fill="#11070a">3</text>
+<rect x="394" y="342" width="172.000" height="47" fill="#c48d94"/>
+<text x="480" y="373" text-anchor="middle" font-size="20" font-weight="700" fill="#11070a">9</text>
+<rect x="572" y="342" width="172.000" height="47" fill="#e5c7c9"/>
+<text x="658" y="373" text-anchor="middle" font-size="20" font-weight="700" fill="#11070a">4</text>
+<text x="817" y="372" text-anchor="middle" font-size="19" font-weight="700" fill="#151416">+6</text>
+<text x="450" y="426" text-anchor="middle" font-size="15" font-weight="400" fill="#535155">В ячейках указано число побед. Справа показан прирост после обычного PPO.</text>
 </g></svg>

@@ -17,19 +17,15 @@ a{color:#006e63;text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:6p
 section,footer{border-top:1px solid var(--line);padding:36px 0}section{scroll-margin:12px}
 .scroll{overflow:auto;margin:18px 0 24px}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:14px;line-height:1.35}
 th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child{text-align:left;white-space:normal;min-width:135px}thead th{background:#e8f0ee;color:#305656}tbody th{font-weight:550}tbody tr:hover{background:#edf5f2}
-.track{display:block;background:#dce5e4;border-radius:4px;height:17px;overflow:hidden}.track i{display:block;height:100%;background:var(--teal)}.track.pre i{background:var(--grey)}.track.ratio i{background:var(--rust)}
-.row{display:grid;grid-template-columns: minmax(160px,24%) 1fr 48px;align-items:center;gap:15px;font-size:15px;margin:11px 0;font-variant-numeric:tabular-nums}
-.ach{display:grid;grid-template-columns:240px 1fr 142px 174px;gap:14px;font-size:14px;min-width:790px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.ach .track{height:11px}
-figure{margin:1em 0 1.6em;padding:22px;background:#fff;border:1px solid var(--line);border-radius:8px}figcaption{font-size:16px;font-weight:650;margin-bottom:16px}
 .note,small{font-size:14px;color:#425e67}.call{background:#e5f2ee;border-left:4px solid var(--teal);padding:15px 20px;margin:22px 0;max-width:90ch}
 details{margin:14px 0;padding:12px 0;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:650;color:var(--teal)}
 pre,code{font: .88em/1.45 "SFMono-Regular",Consolas,monospace}pre{background:#edf2f2;padding:16px;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}
 code{overflow-wrap:anywhere}footer{font-size:15px}strong{font-weight:680}
-@media(max-width:600px){body{font-size:16px}.row{grid-template-columns:118px 1fr 37px;gap:9px;font-size:13px}header{padding-top:27px}figure{padding:14px}header p{font-size:18px}th,td{padding:8px}section{padding:26px 0}}
-@media screen and (max-width:900px){.ach{min-width:0;grid-template-columns:1fr 1fr;gap:6px 12px}.ach code,.ach .track,.ach b:nth-child(-n+2){grid-column:1/-1}.ach span:last-child{text-align:right}.ach b:nth-child(4){text-align:right}.scroll{max-width:100%}h1{font-size:clamp(28px,6.3vw,42px)}h2{font-size:clamp(24px,5vw,32px)}th:first-child{min-width:105px;overflow-wrap:anywhere}table{font-size:13px}th,td{padding:9px 7px}pre{padding:12px}}
-@media screen and (max-width:470px){.row{grid-template-columns:minmax(0,1fr) 40px;gap:3px 8px}.row .track{grid-row:2;grid-column:1/-1;height:10px}.row b{text-align:right}.ach{font-size:12px}.ach code{font-size:1.05em}.ach .track{height:8px}header p{font-size:17px}li{overflow-wrap:anywhere}}
-@media print{body{font-size:10pt;background:white}main,header,footer{width:100%}nav{display:none}.scroll{overflow:visible}table{font-size:7.6pt}td,th{white-space:normal;padding:4px}figure,tr,pre{break-inside:avoid}h2,h3,summary{break-after:avoid}.track,.track i{print-color-adjust:exact}details[open] .ach{min-width:0;grid-template-columns:28% 22% 20% 24%;gap:2%;font-size:9pt}}
-.plot{padding:0;border:0;background:transparent;overflow-x:auto;margin:20px 0}.plot svg{display:block;width:100%;height:auto;max-width:980px;min-width:640px;margin:auto}.plot[data-file*="token-boundaries"] svg{max-width:865px;min-width:750px}
+@media(max-width:600px){body{font-size:16px}header{padding-top:27px}header p{font-size:18px}th,td{padding:8px}section{padding:26px 0}}
+@media screen and (max-width:900px){.scroll{max-width:100%}h1{font-size:clamp(28px,6.3vw,42px)}h2{font-size:clamp(24px,5vw,32px)}th:first-child{min-width:105px;overflow-wrap:anywhere}table{font-size:13px}th,td{padding:9px 7px}pre{padding:12px}}
+@media screen and (max-width:470px){header p{font-size:17px}li{overflow-wrap:anywhere}}
+@media print{body{font-size:10pt;background:white}main,header,footer{width:100%}nav{display:none}.scroll{overflow:visible}table{font-size:7.6pt}td,th{white-space:normal;padding:4px}figure,tr,pre{break-inside:avoid}h2,h3,summary{break-after:avoid}}
+.plot{padding:0;border:0;background:transparent;overflow-x:auto;margin:20px 0;max-width:100%}.plot svg{display:block;width:100%;height:auto;max-width:980px;min-width:640px;margin:auto}.plot[data-file*="token-boundaries"] svg{max-width:865px;min-width:750px}
 @media print{.plot svg,.plot[data-file*="token-boundaries"] svg{min-width:0;max-width:100%}.plot{overflow:visible}}
 </style></head>
 <body>
@@ -189,9 +185,7 @@ $validation
 <p>Две строки гибрида начинаются с одних и тех же весов. С обычным PPO гибрид получил 32 дополнительные победы. Четырнадцать из них пришлись на каменную кирку, десять на камень, семь на железо и одна на верстак. У GPT-2 общее число побед выросло на 21. Результаты на 30 и 100 картах я проверяла отдельно.</p>
 <p><b>Откуда взялись 77,5% у GPT-2.</b> В предварительном эксперименте на 85 058 примерах без общего ограничения длины GPT-2 набрала 155/200. После ограничения в 600 байт обе модели учились на 83 984 примерах. В этой серии GPT-2 получила 144/200 (72%). При этом изменился и набор для выбора весов по ошибке ответа.</p>
 <h3>Итоговая проверка на 30 и 100 картах</h3>
-<figure><figcaption>Выполненные задания на 100 отложенных картах</figcaption>
 $chart
-<small>Серым показано предобучение, зелёным — обычный PPO, оранжевым — PPO с ratio loss. Длина всей полосы соответствует 100%.</small></figure>
 $scores
 <h3>Из каких заданий сложились 22 дополнительные победы</h3>
 $heatmap
@@ -243,11 +237,13 @@ $lengths
 <p><b>Продолжать оптимизировать ratio loss в PPO я бы пока не стала.</b> На 100 картах обе версии гибрида с этой добавкой уступили обычному PPO. Для следующей проверки я бы оставила обычный PPO и несколько раз повторила обучение с разными начальными весами. К разбору объяснений добавила бы пары карт, где меняется положение ровно одного объекта. Тогда можно проверить, меняются ли вместе с ним и объяснение, и действие.</p>
 </section>
 <section id="appendix"><h2>Приложение. Все достижения Craftax</h2>
-<p>Из 67 достижений GPT-OSS с уточнённым промптом открыл 12 за 30 тестовых игр и 14 за 1 000 игр при сборе данных. Многие события, например изготовление оружия, не требовались ни в одной из пяти инструкций. Я сохранила все строки, включая нули. Зелёная часть полосы показывает долю игр с достижением, серая — долю без него. Длина полосы равна 100% для каждой строки.</p>
+<p>Из 67 достижений GPT-OSS с уточнённым промптом открыл 12 за 30 тестовых игр и 14 за 1 000 игр при сборе данных. Многие события, например изготовление оружия, не требовались ни в одной из пяти инструкций. Я сохранила все строки, включая нули. Красная часть полосы показывает долю игр с достижением, серая — долю без него. Длина полосы равна 100% для каждой строки.</p>
 <details><summary>GPT-OSS v2 · график по всем 67 достижениям</summary>
-<div class="scroll"><div class="ach"><b>Достижение</b><b>Получено / пропущено</b><b>Zero-shot</b><b>Сбор</b></div>$achievement_chart</div></details>
+$achievement_chart
+</details>
 <details><summary>Qwen v1 · график по всем 67 достижениям</summary>
-<div class="scroll" data-series="qwen"><div class="ach"><b>Достижение</b><b>Получено / пропущено</b><b>Zero-shot</b><b>Сбор с планом</b></div>$qchart</div></details>
+$qchart
+</details>
 <details><summary>Учителя · число эпизодов и SR для обоих промптов и обоих сборов</summary>$teacher_ach</details>
 <details><summary>Ученики Qwen · 30 карт</summary>$qwen_ach</details>
 <details><summary>Ученики Qwen · 100 карт</summary>$qheld</details>

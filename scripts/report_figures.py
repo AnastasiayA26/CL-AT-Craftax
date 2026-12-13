@@ -1,4 +1,4 @@
-"""Generate matching SVGs for the Markdown report and the standalone HTML."""
+"""Generate the same standalone SVGs for GitHub and the offline HTML report."""
 
 import json
 from html import escape
@@ -8,36 +8,48 @@ from statistics import mean
 from trace_boundaries import example
 
 ROOT = Path(__file__).resolve().parents[1]
-INK = "#14363c"
-MUTED = "#456069"
-GREEN = "#007766"
-BLUE = "#375f95"
-RUST = "#a74b29"
-LINE = "#d7e3e3"
+INK = "#151416"
+MUTED = "#535155"
+RED = "#ed3034"
+WINE = "#841b24"
+GRID = "#a3a1a3"
+RULE = "#d9d7da"
+WIDTH = 900
 
 
 def txt(x, y, value, size=17, color=INK, bold=False, align="start"):
     return (
-        f'<text x="{x}" y="{y}" text-anchor="{align}" font-size="{size}" '
+        f'<text x="{x:g}" y="{y:g}" text-anchor="{align}" font-size="{size}" '
         f'font-weight="{700 if bold else 400}" fill="{color}">{escape(str(value))}</text>'
     )
 
 
-def box(x, y, w, h, color, radius=4):
-    return f'<rect x="{x}" y="{y}" width="{w:.3f}" height="{h}" rx="{radius}" fill="{color}"/>'
+def center(y, label, size=16, color=MUTED, bold=False):
+    return txt(WIDTH / 2, y, label, size, color, bold, "middle")
 
 
-def figure(path, title, desc, height, marks):
+def box(x, y, w, h, color):
+    return f'<rect x="{x:g}" y="{y:g}" width="{w:.3f}" height="{h:g}" fill="{color}"/>'
+
+
+def line(x1, y1, x2, y2, color=INK, width=1.3, dash=""):
+    pattern = f' stroke-dasharray="{dash}"' if dash else ""
+    return (
+        f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" '
+        f'stroke="{color}" stroke-width="{width}"{pattern}/>'
+    )
+
+
+def figure(path, title, desc, height, marks, *, heading=True):
     content = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 {height}" width="900" height="{height}" role="img">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img">',
         f"<title>{escape(title)}</title><desc>{escape(desc)}</desc>",
-        box(0, 0, 900, height, "#f5f8f7", 12),
-        '<g font-family="Arial, Helvetica, sans-serif">',
-        txt(24, 36, title, 23, INK, True),
-        *marks,
-        "</g></svg>",
+        box(0, 0, WIDTH, height, "#fff"),
+        '<g font-family="DejaVu Sans Mono, Menlo, Liberation Mono, Consolas, monospace">',
     ]
-    svg = "\n".join(content)
+    if heading:
+        content.append(center(38, title, 22, INK, True))
+    svg = "\n".join([*content, *marks, "</g></svg>"])
     (ROOT / path).write_text(svg + "\n")
     return f'<figure data-file="{path}" data-alt="{escape(title)}" class="plot">{svg}</figure>'
 
@@ -53,18 +65,18 @@ def boundaries(data):
         ("Рассуждение", "The nearest tree is 1 step north"),
         ("Действие", "<action>UP</action>"),
     ]
-    items = [txt(24, 63, "Один вход и один ответ   /   карта 30000   /   серия Qwen", 17, MUTED)]
+    items = [center(68, "Серия Qwen  ·  Карта 30000  ·  Точки между словами обозначают пробелы", 15)]
     for x, label, col in [
-        (24, "Словарь BPE", BLUE),
-        (245, "Выбор модели", GREEN),
-        (488, "Обязательные границы карты", RUST),
+        (85, "Словарь BPE", MUTED),
+        (288, "Выбор модели", RED),
+        (486, "Заданные границы клеток", WINE),
     ]:
-        items.extend([box(x, 85, 12, 12, col, 2), txt(x + 20, 97, label, 16, MUTED)])
+        items.extend([line(x, 89, x, 107, col, 3), txt(x + 12, 104, label, 16)])
     for i, (name, fragment) in enumerate(samples):
         begin = text.index(fragment)
         end = begin + len(fragment)
-        top = 135 + 144 * i
-        items.extend([box(24, top - 20, 852, 1, LINE, 0), txt(24, top + 6, name, 18, INK, True)])
+        top = 143 + 144 * i
+        items.extend([line(26, top - 20, 874, top - 20, RULE, 1), txt(26, top + 6, name, 18, INK, True)])
         for j, (key, label) in enumerate(
             [("gpt2-pre.pt", "GPT-2"), ("hnet-pre.pt", "H-Net"), ("hybrid-pre.pt", "Гибрид")]
         ):
@@ -72,144 +84,199 @@ def boundaries(data):
             starts = set(row["starts"])
             forced = set(row["forced"])
             y = top + 35 + j * 33
-            items.append(txt(24, y + 4, label, 17, MUTED))
-            # Excerpt edges are not necessarily token boundaries. Only a genuine start gets a tick.
-            pitch = 20 if len(fragment) < 35 else 19
+            items.append(txt(26, y + 4, label, 16, MUTED))
+            # Excerpt edges are not necessarily token boundaries.
+            pitch = 20
             for pos in range(begin, end):
                 left = 150 + (pos - begin) * pitch
                 if pos in starts:
-                    col = RUST if pos in forced else BLUE if j == 0 else GREEN
-                    items.append(box(left - 1, y - 14, 2, 23, col, 1))
+                    col = WINE if pos in forced else MUTED if j == 0 else RED
+                    items.append(line(left, y - 14, left, y + 9, col, 2.3))
                 ch = text[pos]
                 if ch == " ":
-                    items.append(f'<circle cx="{left + pitch / 2}" cy="{y - 2}" r="2" fill="#809499"/>')
+                    items.append(f'<circle cx="{left + pitch / 2}" cy="{y - 2}" r="2" fill="#969296"/>')
                 else:
                     items.append(txt(left + pitch / 2, y + 5, ch, 19, INK, False, "middle"))
     return figure(
         "results/qwen/token-boundaries.svg",
-        "Где начинается новый токен или чанк",
+        "Границы токенов и чанков на одном игровом ходу",
         "Черта отмечает начало фрагмента, средняя точка обозначает пробел. На строке карты GPT-2 использует два токена. У H-Net и гибрида границы всех одиннадцати клеток заданы явно.",
-        987,
+        993,
         items,
     )
 
 
+def bar_axis(x, top, bottom, width, ticks, unit=""):
+    marks = []
+    for value in ticks:
+        pos = x + value * width / ticks[-1]
+        marks.append(line(pos, top, pos, bottom, GRID if value else INK, 1, "5 4" if value else ""))
+        marks.append(txt(pos, bottom + 22, f"{value}{unit}", 14, INK, False, "middle"))
+    marks.append(line(x, bottom, x + width, bottom))
+    return marks
+
+
 def lengths(data):
-    items = [
-        txt(
-            24,
-            63,
-            "На один ход в 30 играх. Для GPT-2 считаю BPE-токены, для остальных моделей — чанки.",
-            17,
-            MUTED,
-        )
+    items = [center(67, "Среднее за ход до PPO на 30 картах. У входа и ответа разные шкалы.", 15)]
+    scales = [
+        (205, "Вход", "input", [0, 100, 200, 300, 400]),
+        (561, "Ответ", "output", [0, 20, 40, 60, 80]),
     ]
-    for x, label in [(240, "Вход"), (565, "Ответ")]:
-        items.append(txt(x, 101, label, 17, INK, True))
+    width = 250
+    for x, label, _, ticks in scales:
+        items.append(txt(x + width / 2, 107, label, 18, INK, True, "middle"))
+        items.extend(bar_axis(x, 124, 392, width, ticks))
     for group, top, title, models in [
-        ("qwen", 136, "Qwen", ["GPT-2", "H-Net", "Hybrid"]),
-        ("students", 286, "GPT-OSS", ["GPT-2", "Hybrid"]),
+        ("qwen", 151, "Qwen", ["GPT-2", "H-Net", "Hybrid"]),
+        ("students", 312, "GPT-OSS", ["GPT-2", "Hybrid"]),
     ]:
-        items.extend([box(24, top - 19, 852, 1, LINE, 0), txt(24, top + 5, title, 18, INK, True)])
+        items.append(txt(23, top + 5, title, 16, INK, True))
         for j, name in enumerate(models):
             d = data[group][name][-2]
-            y = top + 34 + 34 * j
-            items.append(txt(24, y, "Гибрид" if name == "Hybrid" else name))
-            for x, key, maxval in [(240, "input", 400), (565, "output", 70)]:
+            y = top + 48 * j
+            items.append(txt(184, y + 5, "Гибрид" if name == "Hybrid" else name, 16, INK, False, "end"))
+            for x, _, key, ticks in scales:
                 col = "tokens" if name == "GPT-2" else "chunks"
                 avg = d[key + "_" + col] / d["steps"]
+                assert 0 <= avg <= ticks[-1]
                 items.extend(
                     [
-                        box(x, y - 13, 226, 14, "#dfe8e7"),
-                        box(x, y - 13, 226 * avg / maxval, 14, BLUE if col == "tokens" else GREEN),
-                        txt(x + 290, y, f"{avg:.1f}".replace(".", ","), 17, INK, True, "end"),
+                        box(x, y - 9, width * avg / ticks[-1], 18, RED if col == "tokens" else WINE),
+                        txt(x + width + 60, y + 5, f"{avg:.1f}".replace(".", ","), 16, INK, True, "end"),
                     ]
                 )
-    items.append(
-        txt(
-            24,
-            401,
-            "Шкала входа 0–400 позиций, ответа 0–70. Байты и суммарные длины приведены в таблицах.",
-            16,
-            MUTED,
-        )
-    )
+    items.append(line(23, 279, 874, 279, RULE, 1))
+    for x, label, color in [(200, "BPE-токены GPT-2", RED), (462, "Чанки H-Net и гибрида", WINE)]:
+        items.extend([line(x, 454, x + 32, 454, color, 8), txt(x + 43, 459, label, 16)])
     return figure(
         "results/pretraining/tokens.svg",
-        "Длина последовательности для центральной сети до PPO",
+        "Сколько позиций обрабатывала центральная сеть",
         "Раздельная шкала для входа и ответа. Показаны средние по игровым ходам в каждой серии.",
-        425,
+        485,
         items,
     )
 
 
 def goals(data):
     rows = [("До PPO", "Hybrid"), ("PPO", "Hybrid + PPO"), ("PPO + ratio loss", "Hybrid + PPO + ratio")]
-    marks = [
-        txt(
-            24,
-            65,
-            "Гибрид на демонстрациях GPT-OSS   /   100 отложенных карт   /   20 попыток на цель",
-            17,
-            MUTED,
-        )
-    ]
-    for i, (label, key) in enumerate(rows):
-        marks.append(txt(318 + i * 173, 110, label, 17, INK, True, "middle"))
-    marks.append(txt(813, 110, "PPO − до", 16, MUTED, True, "middle"))
+    marks = [center(69, "Гибрид на данных GPT-OSS  ·  100 отложенных карт  ·  20 попыток на цель", 15)]
+    for i, (label, _) in enumerate(rows):
+        marks.append(txt(302 + i * 178, 116, label, 16, INK, True, "middle"))
+    marks.append(txt(817, 116, "Прирост", 16, INK, True, "middle"))
     for j, title in enumerate(["Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]):
-        y = 146 + j * 49
-        marks.append(txt(24, y + 6, title, 18))
+        y = 154 + j * 53
+        marks.append(txt(24, y + 6, title, 17))
         numbers = []
         for i, (_, key) in enumerate(rows):
             val, total, *_ = data["students"][key][-1]["goals"][j]
             assert total == 20
             numbers.append(val)
-            x = 318 + i * 173
+            x = 302 + i * 178
             ratio = val / total
             color = "#" + "".join(
-                f"{round(a + (b - a) * ratio):02x}" for a, b in zip((236, 245, 243), (0, 100, 86))
+                f"{round(a + (b - a) * ratio):02x}" for a, b in zip((255, 245, 244), (123, 13, 30))
             )
             marks.extend(
                 [
-                    box(x - 82, y - 21, 164, 42, color, 5),
-                    txt(x, y + 7, val, 20, "#fff" if ratio >= 0.65 else "#08282e", True, "middle"),
+                    box(x - 86, y - 24, 172, 47, color),
+                    txt(x, y + 7, val, 20, "#fff" if ratio >= 0.6 else "#11070a", True, "middle"),
                 ]
             )
         delta = numbers[1] - numbers[0]
-        marks.append(
-            txt(
-                813,
-                y + 6,
-                f"{delta:+d}" if delta else "0",
-                19,
-                GREEN if delta > 0 else RUST if delta < 0 else MUTED,
-                True,
-                "middle",
-            )
-        )
+        marks.append(txt(817, y + 6, f"{delta:+d}" if delta else "0", 19, INK, True, "middle"))
     marks.append(
-        txt(
-            24,
-            393,
-            "Чем темнее ячейка, тем больше побед. Справа — изменение после обычного PPO.",
-            16,
-            MUTED,
-        )
+        center(426, "В ячейках указано число побед. Справа показан прирост после обычного PPO.", 15)
     )
     return figure(
         "results/ppo/hybrid-goals.svg",
-        "Где гибрид получил 22 дополнительные победы",
+        "Какие задания дали гибриду 22 дополнительные победы",
         "Разница после PPO по пяти целям равна 0, −1, +8, +9 и +6 побед.",
-        418,
+        449,
         marks,
     )
 
 
-def panel(x, top, title, series, low, high, ticks, labels, split, selected=None):
-    """Fixed domain within each panel, using update or epoch numbers on the x axis."""
-    width, height = 324, 175
-    count = len(series[0][0])
+def comparison(students):
+    rows = [
+        ("GPT-2", "GPT-2", "GPT-2 + PPO"),
+        ("Гибрид", "Hybrid", "Hybrid + PPO"),
+        ("Гибрид с ratio loss", "Hybrid", "Hybrid + PPO + ratio"),
+    ]
+    x, width = 231, 478
+    items = [
+        center(68, "Демонстрации GPT-OSS  ·  Доля выполненных заданий на 100 отложенных картах", 15)
+    ]
+    for left, label, color in [(316, "До PPO", RED), (471, "После PPO", WINE)]:
+        items.extend([line(left, 101, left + 35, 101, color, 8), txt(left + 47, 106, label, 16)])
+    items.extend(bar_axis(x, 129, 376, width, [0, 20, 40, 60, 80, 100], "%"))
+    for i, (name, before, after) in enumerate(rows):
+        y = 169 + i * 83
+        items.append(txt(22, y + 5, name, 16, INK, True))
+        values = []
+        for key, dy, color in [(before, -12, RED), (after, 12, WINE)]:
+            run = students[key][-1]
+            assert run["n"] == 100
+            value = len(run["wins"])
+            values.append(value)
+            items.extend(
+                [
+                    box(x, y + dy - 9, width, 18, "#efedef"),
+                    box(x, y + dy - 9, width * value / 100, 18, color),
+                    txt(x + width + 55, y + dy + 6, f"{value}%", 16, INK, False, "end"),
+                ]
+            )
+        items.append(txt(877, y + 6, f"{values[1] - values[0]:+d} п.п.", 17, INK, True, "end"))
+    return figure(
+        "results/ppo/comparison.svg",
+        "Результаты до и после PPO",
+        "Успех GPT-2 и двух вариантов гибрида на одних и тех же 100 картах. Справа указана разница в процентных пунктах.",
+        425,
+        items,
+    )
+
+
+def badge_chart(names, zero, corpus, path, title, note):
+    assert (zero["n"], corpus["n"]) == (30, 1000)
+    items = [
+        center(68, note, 15),
+        txt(20, 109, "Достижение", 16, INK, True),
+        txt(379, 109, "Получено / пропущено", 15, INK, True, "middle"),
+        txt(623, 109, "Zero-shot", 16, INK, True, "middle"),
+        txt(805, 109, "Сбор", 16, INK, True, "middle"),
+        line(20, 124, 880, 124, INK),
+    ]
+    ordered = sorted(
+        zip(names, zero["achievements"], corpus["achievements"], strict=True),
+        key=lambda row: (-row[1], -row[2]),
+    )
+    for i, (name, z, c) in enumerate(ordered):
+        y = 151 + i * 30
+        if i and i % 5 == 0:
+            items.append(line(20, y - 20, 880, y - 20, RULE, 1, "4 4"))
+        items.extend(
+            [
+                txt(20, y, name, 14),
+                box(232, y - 13, 294, 14, "#e5e3e5"),
+                box(232, y - 13, 294 * z / 30, 14, RED),
+                txt(694, y, f"{z}/30 · {100 * z / 30:.1f}%".replace(".", ","), 15, INK, False, "end"),
+                txt(880, y, f"{c}/1000 · {c / 10:.1f}%".replace(".", ","), 15, INK, False, "end"),
+            ]
+        )
+    return figure(
+        path,
+        title,
+        "Для каждого из 67 достижений показана доля игр с ним и без него на 30 картах. Справа приведены частоты при сборе 1 000 игр.",
+        155 + 30 * len(names),
+        items,
+    )
+
+
+def panel(top, title, series, ticks, xlabel, ylabel, split, *, selected=(), legend_left=False):
+    """Use one full-width axis per metric. Preserve the observed x positions, including warm-up."""
+    x, width, height = 98, 764, 302
+    bottom = top + height
+    count = len(series[0][1])
+    low, high = ticks[0], ticks[-1]
 
     def px(i):
         return x + width * i / (count - 1)
@@ -217,40 +284,56 @@ def panel(x, top, title, series, low, high, ticks, labels, split, selected=None)
     def py(v):
         return top + height * (high - v) / (high - low)
 
-    items = [txt(x - 36, top - 25, title, 18, INK, True)]
+    items = [
+        center(top - 26, title, 21, INK, True),
+        txt(x + width / 2, bottom + 56, xlabel, 16, INK, True, "middle"),
+        f'<g transform="translate(24 {top + height / 2}) rotate(-90)">'
+        + txt(0, 0, ylabel, 16, INK, True, "middle")
+        + "</g>",
+    ]
     for tick in ticks:
         yy = py(tick)
-        items.extend(
-            [
-                box(x, yy, width, 1, LINE, 0),
-                txt(x - 9, yy + 5, str(tick).replace(".", ","), 14, MUTED, False, "end"),
-            ]
-        )
-    if split:
-        items.append(
-            f'<line x1="{px(split - 0.5)}" x2="{px(split - 0.5)}" y1="{top}" y2="{top + height}" stroke="#859b9e" stroke-dasharray="4 4"/>'
-        )
-    for num in labels:
-        items.append(txt(px(num - 1), top + height + 23, num, 14, MUTED, False, "middle"))
-    for idx, (values, color) in enumerate(series):
+        if tick != low:
+            items.append(line(x, yy, x + width, yy, GRID, 1, "5 4"))
+        label = f"{tick:.2f}" if high - low < 0.1 else str(tick)
+        items.append(txt(x - 10, yy + 5, label.replace(".", ","), 15, INK, False, "end"))
+    for i in range(count):
+        if i:
+            items.append(line(px(i), top, px(i), bottom, GRID, 1, "5 4"))
+        items.append(txt(px(i), bottom + 23, i + 1, 15, INK, False, "middle"))
+    items.append(line(px(split - 0.5), top, px(split - 0.5), bottom, MUTED, 1.8, "9 4 2 4"))
+
+    # Draw both translucent areas first so neither fill obscures the other line.
+    curves = []
+    for _, values, color in series:
         assert len(values) == count
-        coords = [(px(i), py(v)) for i, v in enumerate(values) if v is not None]
-        assert all(low <= v <= high for v in values if v is not None)
-        points = " ".join(f"{a:.2f},{b:.2f}" for a, b in coords)
+        first = next(i for i, v in enumerate(values) if v is not None)
+        assert all(low <= v <= high for v in values[first:])
+        points = " ".join(f"{px(i):.2f},{py(values[i]):.2f}" for i in range(first, count))
         items.append(
-            f'<polyline points="{points}" stroke="{color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+            f'<polygon points="{px(first):.2f},{bottom} {points} {px(count - 1):.2f},{bottom}" '
+            f'fill="{color}" fill-opacity="{0.18 if low == 0 else 0.09}"/>'
         )
-        for i, v in enumerate(values):
-            if v is None:
-                continue
-            if idx == 0:
-                items.append(f'<circle cx="{px(i)}" cy="{py(v)}" r="3.3" fill="{color}"/>')
-            else:
-                items.append(box(px(i) - 3, py(v) - 3, 6, 6, color, 0))
-            if idx == 1 and selected and i in selected:
-                items.append(
-                    f'<circle cx="{px(i)}" cy="{py(v)}" r="7" stroke="{color}" fill="none" stroke-width="2"/>'
-                )
+        curves.append(
+            f'<polyline points="{points}" stroke="{color}" stroke-width="2.1" stroke-linejoin="round" fill="none"/>'
+        )
+    items.extend(curves)
+    for i in selected:
+        _, values, color = series[1]
+        items.append(
+            f'<circle cx="{px(i):.2f}" cy="{py(values[i]):.2f}" r="5" stroke="{color}" fill="white" stroke-width="2.2"/>'
+        )
+    items.extend([line(x, top, x, bottom), line(x, bottom, x + width, bottom)])
+
+    legend_width = 61 + 9.2 * max(len(label) for label, _, _ in series)
+    left = x + 12 if legend_left else x + width - legend_width - 12
+    items.append(
+        f'<rect x="{left}" y="{top + 11}" width="{legend_width}" height="56" rx="3" '
+        'fill="white" fill-opacity="0.94" stroke="#525054" stroke-width="1.2"/>'
+    )
+    for i, (label, _, color) in enumerate(series):
+        y = top + 28 + i * 22
+        items.extend([line(left + 10, y, left + 40, y, color, 2.2), txt(left + 49, y + 5, label, 15)])
     return items
 
 
@@ -259,27 +342,10 @@ def records(path):
 
 
 def losses():
-    items = [
-        txt(
-            24,
-            65,
-            "Средняя ошибка предсказания ответа по эпохам. У каждой модели своя шкала.",
-            17,
-            MUTED,
-        ),
-        txt(24, 98, "●  Обучение", 17, BLUE, True),
-        txt(207, 98, "■  Валидация", 17, GREEN, True),
-        txt(420, 98, "Кольцо отмечает минимум на каждом этапе", 16, MUTED),
-    ]
-    for x, title, keys, limit, ticks in [
-        (74, "GPT-2   /   ошибка на BPE-токен", ["gpt2_f", "gpt2_f_s2"], 1.2, [0, 0.3, 0.6, 0.9, 1.2]),
-        (
-            522,
-            "Гибрид   /   ошибка на байт",
-            ["hybrid_f_grid", "hybrid_f_s2"],
-            0.4,
-            [0, 0.1, 0.2, 0.3, 0.4],
-        ),
+    items = []
+    for top, model, unit, keys, ticks in [
+        (66, "GPT-2", "BPE-токен", ["gpt2_f", "gpt2_f_s2"], [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2]),
+        (512, "Гибрид", "байт", ["hybrid_f_grid", "hybrid_f_s2"], [0, 0.1, 0.2, 0.3, 0.4]),
     ]:
         train, val, selected = [], [], []
         for key in keys:
@@ -292,71 +358,118 @@ def losses():
             val.extend(values)
         items.extend(
             panel(
-                x,
-                162,
-                title,
-                [(train, BLUE), (val, GREEN)],
-                0,
-                limit,
+                top,
+                f"{model} · Предобучение на данных GPT-OSS",
+                [("Обучение", train, RED), ("Валидация", val, WINE)],
                 ticks,
-                [1, 4, 8, 12, 16],
+                "Эпоха",
+                f"Ошибка на {unit}",
                 8,
-                selected,
+                selected=selected,
             )
         )
-    items.append(
-        txt(24, 401, "Эпохи 1–8 и 9–16. После восьмой эпохи я заново запустила оптимизатор.", 16, MUTED)
+    items.extend(
+        [
+            center(910, "После 8-й эпохи я перезапустила оптимизатор. Линия отмечает смену этапа.", 15),
+            center(933, "Кружки показывают, на какой эпохе ошибка на валидации была минимальной.", 15),
+        ]
     )
     return figure(
         "results/pretraining/loss.svg",
-        "Как менялась ошибка на данных GPT-OSS",
+        "Ошибка GPT-2 и гибрида при предобучении на данных GPT-OSS",
         "Обучение усреднено по записанным батчам, валидация измерена в конце эпохи. Лучшие веса второго этапа выбраны на 15-й и 16-й эпохах.",
-        424,
+        958,
         items,
+        heading=False,
     )
 
 
 def ppo():
     runs = [
-        (records(f"logs/ppo/compare_ppo_{name}/updates.jsonl"), color)
-        for name, color in [("hybrid", GREEN), ("hybrid_ratio", RUST)]
-    ]
-    items = [
-        txt(24, 65, "●  Обычный PPO", 17, GREEN, True),
-        txt(262, 65, "■  PPO с ratio loss", 17, RUST, True),
-        txt(541, 65, "14 обновлений по 16 384 шага", 17, MUTED),
-    ]
-    for x, title, key, low, high, ticks in [
-        (74, "Доля объяснённой дисперсии критика", "ev", 0, 0.7, [0, 0.2, 0.4, 0.6]),
-        (522, "Байт на чанк", "bpc", 3.15, 3.30, [3.15, 3.2, 3.25, 3.3]),
-    ]:
-        lines = [
-            ([None if key == "bpc" and r["warmup"] else r[key] for r in log], col) for log, col in runs
+        (label, records(f"logs/ppo/compare_ppo_{name}/updates.jsonl"), color)
+        for label, name, color in [
+            ("Обычный PPO", "hybrid", RED),
+            ("PPO с ratio loss", "hybrid_ratio", WINE),
         ]
-        items.extend(panel(x, 132, title, lines, low, high, ticks, [1, 3, 6, 10, 14], 2))
-    items.append(
-        txt(
-            24,
-            369,
-            "Первые два обновления обучали только критика. Размер чанков в них не измерялся.",
-            16,
-            MUTED,
+    ]
+    items = []
+    for top, title, key, unit, ticks in [
+        (
+            66,
+            "Гибрид · Качество прогноза критика",
+            "ev",
+            "Объяснённая дисперсия",
+            [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+        ),
+        (
+            512,
+            "Гибрид · Средний размер чанка",
+            "bpc",
+            "Байт на чанк",
+            [3.17, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23, 3.24, 3.25],
+        ),
+    ]:
+        series = [
+            (label, [None if key == "bpc" and r["warmup"] else r[key] for r in log], color)
+            for label, log, color in runs
+        ]
+        items.extend(
+            panel(
+                top,
+                title,
+                series,
+                ticks,
+                "Обновление PPO (16 384 шага)",
+                unit,
+                2,
+                legend_left=key == "ev",
+            )
         )
+    items.extend(
+        [
+            center(
+                910, "Размер чанка измерялся с третьего обновления. До этого обучался только критик.", 15
+            ),
+            center(
+                933,
+                "Для размера чанка я увеличила шкалу, чтобы показать разницу в сотых долях байта.",
+                15,
+            ),
+        ]
     )
     return figure(
         "results/ppo/diagnostics.svg",
-        "Как менялись критик и сжатие у гибрида",
-        "Сравнение двух вариантов PPO на данных GPT-OSS. Данные о сжатии доступны с третьего обновления.",
-        393,
+        "Критик и сжатие у гибрида во время PPO",
+        "Сравнение двух вариантов PPO на данных GPT-OSS. Данные о сжатии доступны с третьего обновления. Каждое обновление охватывает 16 384 шага. На нижнем графике шкала от 3,17 до 3,25 байта.",
+        958,
         items,
+        heading=False,
     )
 
 
 def render(data):
+    t = data["teachers"]
     return {
         "boundaries": boundaries(data),
         "lengths": lengths(data),
         "heatmap": goals(data),
         "loss_curves": losses(),
         "ppo_curves": ppo(),
+        "chart": comparison(data["students"]),
+        "achievement_chart": badge_chart(
+            data["achievements"],
+            t["zero_shot_v2_gptoss20b_low"],
+            t["dataset_gptoss"],
+            "results/zero_shot/achievements.svg",
+            "GPT-OSS-20B · Достижения в Craftax",
+            "Уточнённый промпт  ·  30 игр в zero-shot и 1 000 игр при сборе без подсказок",
+        ),
+        "qchart": badge_chart(
+            data["achievements"],
+            t["zero_shot"],
+            t["dataset"],
+            "results/zero_shot/qwen.svg",
+            "Qwen3-8B · Достижения в Craftax",
+            "30 игр с исходным промптом и 1 000 игр с подсказкой планировщика при сборе",
+        ),
     }
