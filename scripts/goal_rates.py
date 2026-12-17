@@ -15,6 +15,7 @@ RUNS = {
 
 
 def recount(run):
+    """Count wins for each assigned goal, excluding incidental achievements."""
     folder = ROOT / "artifacts/runs" / run / "episodes"
     wins = [0] * len(GOALS)
     for seed in range(20900, 21000):

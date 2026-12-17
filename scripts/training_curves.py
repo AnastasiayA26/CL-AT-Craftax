@@ -84,7 +84,13 @@ def draw(path,teacher,title,labels,charts,notes,axis):
     for i,s in enumerate(notes): a.append(txt(62,y+28+30*i,s,17,MUTED))
     dest=ROOT/'results'/'curves'/path
     dest.parent.mkdir(parents=True,exist_ok=True)
-    dest.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="{h}" viewBox="0 0 1040 {h}" font-family="Arial, Helvetica, sans-serif"><title>{title} · {teacher}</title>'+box(0,0,1040,h,'white')+'\n'.join(a)+'</svg>')
+    description = ". ".join([
+        f"По горизонтали — {axis.lower()}",
+        "Показатели — " + ", ".join(chart[0] for chart in charts),
+        "Линии — " + ", ".join(labels),
+        " ".join(notes),
+    ])
+    dest.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="{h}" viewBox="0 0 1040 {h}" font-family="Arial, Helvetica, sans-serif"><title>{title} · {teacher}</title><desc>{escape(description)}</desc>'+box(0,0,1040,h,'white')+'\n'.join(a)+'</svg>')
 
 def main():
     for q in (False,True):
