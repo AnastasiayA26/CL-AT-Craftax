@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="598" viewBox="0 0 1040 598" font-family="Arial, Helvetica, sans-serif"><title>Средняя награда за шаг · PPO · GPT-OSS</title><rect x="0" y="0" width="1040.000" height="598" fill="white"/><rect x="44" y="34" width="6.000" height="65" fill="#d93935"/>
+<text x="68" y="50" text-anchor="start" font-size="16" font-weight="700" fill="#506279">CRAFTAX    /    GPT-OSS</text>
+<text x="67" y="94" text-anchor="start" font-size="34" font-weight="700" fill="#162339">Средняя награда за шаг · PPO</text>
+<line x1="48" y1="141" x2="92" y2="141" stroke="#d93935" stroke-width="2.8"/>
+<text x="103" y="147" text-anchor="start" font-size="18" font-weight="700" fill="#162339">GPT-2</text>
+<line x1="246" y1="141" x2="290" y2="141" stroke="#175ac6" stroke-width="2.8" stroke-dasharray="9 5"/>
+<text x="301" y="147" text-anchor="start" font-size="18" font-weight="700" fill="#162339">H-Net</text>
+<line x1="430" y1="141" x2="474" y2="141" stroke="#00846d" stroke-width="2.8" stroke-dasharray="3 4"/>
+<text x="485" y="147" text-anchor="start" font-size="18" font-weight="700" fill="#162339">Гибрид</text>
+<line x1="635" y1="141" x2="679" y2="141" stroke="#8745b2" stroke-width="2.8" stroke-dasharray="12 4 3 4"/>
+<text x="690" y="147" text-anchor="start" font-size="18" font-weight="700" fill="#162339">Гибрид + ratio loss</text>
+<line x1="44" y1="174" x2="996" y2="174" stroke="#d4dce6" stroke-width="1.3"/>
+<text x="46" y="213" text-anchor="start" font-size="22" font-weight="700" fill="#162339">Награда за ход · среднее по всем средам</text>
+<line x1="118" y1="436" x2="974" y2="436" stroke="#a6b5c6" stroke-width="1.3"/>
+<text x="103" y="441" text-anchor="end" font-size="16" font-weight="400" fill="#506279">0</text>
+<line x1="118" y1="385.5" x2="974" y2="385.5" stroke="#d7dfe9" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="103" y="390.5" text-anchor="end" font-size="16" font-weight="400" fill="#506279">0,004</text>
+<line x1="118" y1="335" x2="974" y2="335" stroke="#d7dfe9" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="103" y="340" text-anchor="end" font-size="16" font-weight="400" fill="#506279">0,008</text>
+<line x1="118" y1="284.5" x2="974" y2="284.5" stroke="#d7dfe9" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="103" y="289.5" text-anchor="end" font-size="16" font-weight="400" fill="#506279">0,012</text>
+<line x1="118" y1="234" x2="974" y2="234" stroke="#d7dfe9" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="103" y="239" text-anchor="end" font-size="16" font-weight="400" fill="#506279">0,016</text>
+<text x="118" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">1</text>
+<text x="183.846" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">2</text>
+<text x="249.692" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">3</text>
+<text x="315.538" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">4</text>
+<text x="381.385" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">5</text>
+<text x="447.231" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">6</text>
+<text x="513.077" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">7</text>
+<text x="578.923" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">8</text>
+<text x="644.769" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">9</text>
+<text x="710.615" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">10</text>
+<text x="776.462" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">11</text>
+<text x="842.308" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">12</text>
+<text x="908.154" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">13</text>
+<text x="974" y="460" text-anchor="middle" font-size="15" font-weight="400" fill="#506279">14</text>
+<text x="546" y="485" text-anchor="middle" font-size="16" font-weight="700" fill="#506279">Обновление PPO</text>
+<line x1="216.769" y1="234" x2="216.769" y2="436" stroke="#79879a" stroke-width="1.6" stroke-dasharray="6 5"/>
+<polyline points="118.00,284.74 183.85,336.67 249.69,325.73 315.54,319.88 381.38,326.96 447.23,327.04 513.08,329.35 578.92,310.94 644.77,313.71 710.62,314.94 776.46,295.45 842.31,283.50 908.15,305.39 974.00,295.91" fill="none" stroke="#d93935" stroke-width="2.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="118.0" cy="284.7373352050781" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="183.84615384615384" cy="336.6736755371094" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="249.69230769230768" cy="325.7315979003906" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="315.53846153846155" cy="319.8752746582031" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="381.38461538461536" cy="326.9645080566406" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="447.2307692307692" cy="327.04156494140625" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="513.0769230769231" cy="329.353271484375" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="578.9230769230769" cy="310.9366760253906" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="644.7692307692307" cy="313.7107238769531" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="710.6153846153846" cy="314.9436340332031" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="776.4615384615385" cy="295.4482421875" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="842.3076923076923" cy="283.5044250488281" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="908.1538461538462" cy="305.3885803222656" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<circle cx="974.0" cy="295.91058349609375" r="2.4" fill="#d93935" stroke="#d93935" stroke-width="1.7"/>
+<polyline points="118.00,313.86 183.85,374.28 249.69,354.40 315.54,356.09 381.38,355.94 447.23,353.70 513.08,359.10" fill="none" stroke="#175ac6" stroke-width="2.8" stroke-dasharray="9 5" stroke-linejoin="round"/>
+<circle cx="118.0" cy="313.8648376464844" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<circle cx="183.84615384615384" cy="374.2774353027344" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<circle cx="249.69230769230768" cy="354.3967590332031" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<circle cx="315.53846153846155" cy="356.0920104980469" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<circle cx="381.38461538461536" cy="355.9378967285156" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<circle cx="447.2307692307692" cy="353.7032470703125" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<circle cx="513.0769230769231" cy="359.09722900390625" r="2.4" fill="#175ac6" stroke="#175ac6" stroke-width="1.7"/>
+<polyline points="118.00,290.67 183.85,366.42 249.69,320.26 315.54,332.44 381.38,310.47 447.23,345.84 513.08,321.88 578.92,316.79 644.77,321.72 710.62,303.62 776.46,303.15 842.31,305.47 908.15,300.61 974.00,272.56" fill="none" stroke="#00846d" stroke-width="2.8" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<circle cx="118.0" cy="290.67071533203125" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="183.84615384615384" cy="366.4176330566406" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="249.69230769230768" cy="320.26055908203125" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="315.53846153846155" cy="332.435546875" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="381.38461538461536" cy="310.4743347167969" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="447.2307692307692" cy="345.84344482421875" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="513.0769230769231" cy="321.8787536621094" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="578.9230769230769" cy="316.7929992675781" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="644.7692307692307" cy="321.7246398925781" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="710.6153846153846" cy="303.61627197265625" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="776.4615384615385" cy="303.1539306640625" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="842.3076923076923" cy="305.46563720703125" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="908.1538461538462" cy="300.6110534667969" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<circle cx="974.0" cy="272.5623474121094" r="2.4" fill="#00846d" stroke="#00846d" stroke-width="1.7"/>
+<polyline points="118.00,290.67 183.85,366.42 249.69,320.26 315.54,333.75 381.38,323.50 447.23,332.51 513.08,339.37 578.92,325.04 644.77,309.32 710.62,311.94 776.46,300.07 842.31,292.52 908.15,289.28 974.00,292.06" fill="none" stroke="#8745b2" stroke-width="2.8" stroke-dasharray="12 4 3 4" stroke-linejoin="round"/>
+<circle cx="118.0" cy="290.67071533203125" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="183.84615384615384" cy="366.4176330566406" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="249.69230769230768" cy="320.26055908203125" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="315.53846153846155" cy="333.7455139160156" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="381.38461538461536" cy="323.4969482421875" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="447.2307692307692" cy="332.5126037597656" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="513.0769230769231" cy="339.37066650390625" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="578.9230769230769" cy="325.0380859375" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="644.7692307692307" cy="309.3184814453125" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="710.6153846153846" cy="311.93841552734375" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="776.4615384615385" cy="300.0716552734375" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="842.3076923076923" cy="292.52008056640625" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="908.1538461538462" cy="289.28369140625" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<circle cx="974.0" cy="292.0577392578125" r="2.4" fill="#8745b2" stroke="#8745b2" stroke-width="1.7"/>
+<rect x="44" y="506" width="952.000" height="80" fill="#f1f5fa"/>
+<text x="62" y="534" text-anchor="start" font-size="17" font-weight="400" fill="#506279">Вертикальный пунктир отмечает конец прогрева. Одно обновление охватывает 16 384 шага.</text>
+<text x="62" y="564" text-anchor="start" font-size="17" font-weight="400" fill="#506279">Для H-Net записано 7 обновлений, для остальных моделей — 14.</text></svg>
