@@ -1,6 +1,6 @@
 # CL-AT · Как токенизация влияет на игру агента в Craftax
 
-[Отчёт на GitHub](REPORT.md) · [Разбор графиков и curriculum](TRAINING.md) · [Кривые обучения](REPORT.md#кривые-обучения) · [Динамика PPO](REPORT.md#динамика-ppo) · [Архив с report.html](https://github.com/AnastasiayA26/CL-AT-Craftax/archive/refs/heads/main.zip) · [Сравнение выборок](results/sampling/README.md) · [Как повторить эксперименты](ARTIFACTS.md)
+[Отчёт на GitHub](REPORT.md) · [Успех по пяти задачам](REPORT.md#успех-по-пяти-задачам) · [Разбор графиков и curriculum](TRAINING.md) · [Кривые обучения](REPORT.md#кривые-обучения) · [Динамика PPO](REPORT.md#динамика-ppo) · [Архив с report.html](https://github.com/AnastasiayA26/CL-AT-Craftax/archive/refs/heads/main.zip) · [Сравнение выборок](results/sampling/README.md) · [Как повторить эксперименты](ARTIFACTS.md)
 
 В Craftax агент видит участок карты 9 × 11 клеток, инвентарь и состояние персонажа. На каждом ходу он объясняет, что собирается сделать, и выбирает одно действие. Я хотела понять, поможет ли ему возможность самому решать, где проходит граница между токенами.
 

@@ -6,6 +6,7 @@ from math import comb
 from pathlib import Path
 from string import Template
 
+from goal_rates import goal_tables
 from report_figures import render
 from report_views import flow, github_view, update_table, write_summary
 from sampling import FILTERS, load_trials
@@ -271,6 +272,7 @@ def main():
     collected = teachers["dataset_gptoss"]
     achievements = data["achievements"]
     fields = render(data)
+    fields.update(goal_tables(data, goals, table))
     counts = [
         read(f"results/collection/{name}_filter.json")["kept_train"] for name in ("gptoss", "qwen")
     ]
