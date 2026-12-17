@@ -7,6 +7,8 @@ from pathlib import Path
 from string import Template
 
 from goal_rates import goal_tables
+from reward_analysis import reward_rows
+from training_curves import main as build_training_curves
 from report_figures import render
 from report_views import flow, github_view, update_table, write_summary
 from sampling import FILTERS, load_trials
@@ -272,6 +274,18 @@ def main():
     collected = teachers["dataset_gptoss"]
     achievements = data["achievements"]
     fields = render(data)
+    build_training_curves()
+    for key, name, alt in [
+        ("pre_qwen", "pretraining/qwen", "Предобучение учеников Qwen"),
+        ("rl_qwen", "ppo/qwen", "Награда, ошибки и энтропия учеников Qwen"),
+        ("rl_oss", "ppo/gpt-oss", "Награда, ошибки и энтропия учеников GPT-OSS"),
+    ]:
+        path = f"results/curves/{name}.svg"
+        svg = (ROOT / path).read_text().strip()
+        fields[key] = f'<figure data-file="{path}" data-alt="{alt}" class="plot">{svg}</figure>'
+    headers = ["Цикл", "Завершённые игры", "Верстак или деревянная кирка", "Победы", "Подцели", "Ошибки формата", "Сумма", "За ход"]
+    fields["rewards_oss"] = table(headers, reward_rows("compare_ppo_hybrid", {1, 2, 6, 14}))
+    fields["rewards_qwen"] = table(headers, reward_rows("ppo5_hybrid", {1, 4, 10, 22, 24}))
     fields.update(goal_tables(data, goals, table))
     counts = [
         read(f"results/collection/{name}_filter.json")["kept_train"] for name in ("gptoss", "qwen")

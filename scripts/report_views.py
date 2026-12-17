@@ -157,5 +157,5 @@ def github_view(html):
     body = re.sub(r"\n{3,}", "\n\n", body.strip())
     title, rest = body.split("\n", 1)
     links = "[Обзор](README.md) · [Результаты по этапам](results/README.md) · [Веса и воспроизведение](ARTIFACTS.md) · [Скачать проект с HTML](https://github.com/AnastasiayA26/CL-AT-Craftax/archive/refs/heads/main.zip)"
-    charts = "[Успех по пяти задачам](#успех-по-пяти-задачам) · [Разбор графиков и curriculum](TRAINING.md) · [Кривые обучения](#кривые-обучения) · [Динамика PPO](#динамика-ppo) · [Сравнение на 100 картах](#итоговая-проверка-на-30-и-100-картах)"
+    charts = "[Успех по пяти задачам](#успех-по-пяти-задачам) · [Разбор графиков](TRAINING.md) · [Кривые обучения](#кривые-обучения) · [Динамика PPO](#динамика-ppo) · [Сравнение на 100 картах](#итоговая-проверка-на-30-и-100-картах)"
     (ROOT / "REPORT.md").write_text(f"{title}\n\n{links}\n\n{charts}\n{rest}\n")
