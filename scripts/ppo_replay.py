@@ -123,33 +123,40 @@ label(540,562,"Цикл PPO",21,ink,True,"mm")
 label(540,597,"В каждом цикле завершаются разные игры. Шкала начинается с 0,9.",19,ink,False,"mm")
 image.save(out/"episode-return.png")
 
-image = Image.new("RGB", (1100, 850), "white")
-draw = ImageDraw.Draw(image)
-label(40,40,"PPO   /   обучение на демонстрациях GPT-OSS",30,ink,True)
-label(40,82,"Заливка — прогрев критика. Одна точка соответствует 16 384 новым игровым ходам.",20)
-for j,(model,title,color) in enumerate([("gpt2","GPT-2",blue),("hybrid","Гибрид",teal)]):
-    folder = Path("logs/ppo/compare_ppo_"+model)
-    rows = [json.loads(l) for l in (folder/"updates.jsonl").read_text().splitlines()]
-    x0=90+530*j
-    label(x0,135,title,26,color,True)
-    for k,(key,cap,axis) in enumerate([("upd_success","Доля побед за цикл, %","Цикл PPO"),
-                                     ("mean_reward","Средняя награда за ход","Суммарные игровые шаги, тыс.")]):
-        top=210+340*k
-        label(x0,top-34,cap,20,ink,True)
-        draw.rectangle((x0,top,x0+48,top+200),"#eef2f7")
-        for n in range(5):
-            y=top+200-50*n
-            draw.line((x0,y,x0+416,y),"#d7e1eb",2)
-            label(x0-10,y,str(n*25) if not k else f"{n*.004:.3f}".replace(".",","),17,ink,False,"rm")
-        pts=[]
-        for i,r in enumerate(rows):
-            assert r["env_steps"]==16384*(i+1)
-            x=x0+i*32
-            pts.append((x,top+200-200*r[key]/(.016 if k else 1)))
-            if not k or i%2==0 or i==13:
-                label(x,top+220,str(round(r["env_steps"]/1000) if k else i+1),16,ink,False,"mm")
-        draw.line(pts,color,4)
-        for x,y in pts:
-            draw.ellipse((x-5,y-5,x+5,y+5),color)
-        label(x0+208,top+260,axis,19,ink,False,"mm")
-image.save(out/"ppo-progress.png")
+for zoom in (False, True):
+    image = Image.new("RGB", (1100, 850), "white")
+    draw = ImageDraw.Draw(image)
+    label(40,40,"PPO   /   циклы 3–14 после прогрева критика" if zoom else "PPO   /   обучение на демонстрациях GPT-OSS",30,ink,True)
+    label(40,82,"Увеличенный масштаб Y   •   доля побед 50–80 %   •   награда 0,006–0,014" if zoom else "Заливка — прогрев критика. Одна точка соответствует 16 384 новым игровым ходам.",20)
+    for j,(model,title,color) in enumerate([("gpt2","GPT-2",blue),("hybrid","Гибрид",teal)]):
+        folder = Path("logs/ppo/compare_ppo_"+model)
+        rows = [json.loads(l) for l in (folder/"updates.jsonl").read_text().splitlines()]
+        x0=90+530*j
+        label(x0,135,title,26,color,True)
+        for k,(key,cap,axis) in enumerate([("upd_success","Доля побед за цикл, %","Цикл PPO"),
+                                         ("mean_reward","Средняя награда за ход","Суммарные игровые шаги, тыс.")]):
+            top=210+340*k
+            label(x0,top-34,cap,20,ink,True)
+            low, high = ([(.50,.80),(.006,.014)] if zoom else [(0,1),(0,.016)])[k]
+            if not zoom:
+                draw.rectangle((x0,top,x0+48,top+200),"#eef2f7")
+            for n in range(7 if zoom and not k else 5):
+                fraction=n/(6 if zoom and not k else 4)
+                value=low+fraction*(high-low)
+                y=top+200-200*fraction
+                draw.line((x0,y,x0+416,y),"#d7e1eb",2)
+                label(x0-10,y,f"{value*100:g}" if not k else f"{value:.3f}".replace(".",","),17,ink,False,"rm")
+            pts=[]
+            for i,r in enumerate(rows):
+                assert r["env_steps"]==16384*(i+1)
+                if zoom and i<2:
+                    continue
+                x=x0+round((i-2)*416/11) if zoom else x0+i*32
+                pts.append((x,top+200-200*(r[key]-low)/(high-low)))
+                if not k or i%2==0 or i==13:
+                    label(x,top+220,str(round(r["env_steps"]/1000) if k else i+1),16,ink,False,"mm")
+            draw.line(pts,color,4)
+            for x,y in pts:
+                draw.ellipse((x-5,y-5,x+5,y+5),color)
+            label(x0+208,top+260,axis,19,ink,False,"mm")
+    image.save(out/("ppo-detail.png" if zoom else "ppo-progress.png"))
