@@ -38,6 +38,13 @@ def draw_board(draw,state,world,left,top,follow,highlight):
             p=(u*9+v*13)%26
             box(p,26,p+3,31,"#608e51")
             box(p+4,24,p+6,28,"#608e51")
+        if tile=="PLANT":
+            box(8,28,31,33,"#764d2d")
+            box(18,13,22,29,"#154730")
+            box(6,10,17,18,"#16553e")
+            box(22,5,33,15,"#16553e")
+            box(8,10,15,14,"#d4f86c")
+            box(24,6,31,11,"#d4f86c")
         if tile=="TREE":
             box(16,23,23,37,"#70472f")
             box(4,11,35,28,"#185542")
@@ -136,6 +143,44 @@ def compare_openings():
     frames[0].save(out/"reasoning-20949.gif",save_all=True,append_images=frames[1:],
                    duration=[1800,2200]*5,loop=0)
 
+
+def render_plant():
+    global draw
+    states = json.loads((out/"plant-20449.json").read_text())
+    with gzip.open("artifacts/runs/dataset_gptoss/episodes/seed_20449.json.gz") as f:
+        steps = json.load(f)["steps"]
+    assert steps[32]["executed_action"] == "PLACE_PLANT"
+    assert states[5]["tiles"][4][6] == "GRASS" and states[6]["tiles"][4][6] == "PLANT"
+    assert [s["inventory"]["sapling"] for s in states[5:7]] == [1,0]
+    captions = ["Перед сбором древесины", "Получена древесина", "Шаг влево",
+                "Агент смотрит на запад", "Верстак установлен", "Трава перед агентом",
+                "На траве появился росток", "Агент идёт на север", "Пропуск хода",
+                "Пропуск хода", "Агент идёт на запад"]
+    frames = []
+    for i, state in enumerate(states):
+        turn = i+27
+        image = Image.new("RGB",(880,536),"#102437")
+        draw = ImageDraw.Draw(image)
+        label(25,40,"GPT-OSS-20B   /   Добыть железо",27,"white",True)
+        label(850,40,"Карта 20449",22,"#adcbe7",False,"rm")
+        draw_board(draw,state,{},16,21,False,False)
+        if i >= 6:
+            draw.rounded_rectangle((264,247,305,288),4,outline="#fff5a2",width=3)
+        label(582,112,f"ХОД   {turn}",21,"#a3c4de",True)
+        label(582,159,steps[turn-1]["executed_action"] if i else "До посадки",26,"#ffde82",True)
+        for j,(k,title) in enumerate([("sapling","Саженцы"),("wood","Древесина"),("iron","Железо")]):
+            label(582,228+42*j,title,21,"white")
+            label(848,228+42*j,str(state["inventory"][k]),23,"#8de1c4",True,"rm")
+        if i>=6:
+            label(582,391,"PLANT",23,"#ffde82",True)
+            label(582,426,"Древесины не даёт",21,"#ffaba2")
+        label(25,484,captions[i],24,"white",True)
+        frames.append(image)
+    frames[0].save(out/"plant-20449.gif",save_all=True,append_images=frames[1:],
+                   duration=[1000,900,450,650,1200,1550,3700,850,550,550,1400],loop=0)
+
+
+render_plant()
 
 compare_openings()
 

@@ -10,6 +10,7 @@ for key in sys.argv[1:] or ["20949"]:
     folder, name = {
         "gptoss": ("dataset_gptoss","teacher-20949"),
         "hnet": ("compare_test_hnet_f_grid_pre","hnet-20949"),
+        20449: ("dataset_gptoss","plant-20449"),
         20949: ("compare_test_hybrid_post","map"),
         20929: ("compare_test_hybrid_post","zombie-map"),
         30012: ("zero_shot","qwen-stone"),
@@ -35,4 +36,6 @@ for key in sys.argv[1:] or ["20949"]:
     assert info["stop_reason"] == run["stop_reason"]
     if key in ("gptoss", "hnet"):
         frames = frames[:6]
+    if seed == 20449:
+        frames = frames[27:38]
     Path(f"results/ppo/{name}.json").write_text(json.dumps(frames))
