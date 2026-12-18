@@ -294,6 +294,22 @@ def main():
     for key, rows in zip(("overview", "stages", "deltas"), tables):
         fields[key] = table(rows[0], rows[1:])
     write_summary(tables)
+    overview = [["Карты", "Ученик", "8 эпох", "16 эпох", "После PPO", "Δ побед"]]
+    for index, size in [(-1, 100), (-2, 30)]:
+        for label, key, model, after in [
+            ("GPT-2", "gpt2_f", "GPT-2", "GPT-2 + PPO"),
+            ("Гибрид", "hybrid_f_grid", "Hybrid", "Hybrid + PPO"),
+            ("Гибрид с ratio loss", "hybrid_f_grid", "Hybrid", "Hybrid + PPO + ratio"),
+        ]:
+            runs = [
+                data["additional"]["compare_test_stage1_" + key][index],
+                data["students"][model][index],
+                data["students"][after][index],
+            ]
+            assert all(run["n"] == size for run in runs)
+            scores = [len(run["wins"]) for run in runs]
+            overview.append([str(size), label, *map(str, scores), f"{scores[2] - scores[1]:+d}"])
+    update_table("README.md", "overview", overview)
     validation = validation_rows(data)
     update_table("README.md", "validation", validation)
     fields["validation"] = table(validation[0], validation[1:])
