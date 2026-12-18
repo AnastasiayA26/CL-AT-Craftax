@@ -4,6 +4,76 @@
 |:---:|:---:|
 | ![Движение агента по карте от первого дерева до добычи железа](results/ppo/iron.gif) | ![Гибрид побеждает зомби и добывает железо на карте 20929](results/ppo/zombie-iron.gif) |
 
+<details>
+<summary><b>Левая GIF · Почему кирка получилась со второй попытки</b> · Примеры reasoning</summary>
+
+Карта 20949. Ниже приведены фрагменты ответов гибрида из поля `<reasoning>`, их перевод и результат каждого действия.
+
+**Ход 30 · `MAKE_STONE_PICKAXE`**
+
+> We need a stone pickaxe to mine iron. We have the required stone and a crafting table within one cell […]
+
+«Чтобы добыть железо, нужна каменная кирка. У нас есть нужный камень, а верстак находится в пределах одной клетки…».
+
+В инвентаре было 0 камня. Агент ошибся в оценке запасов, и кирка не появилась.
+
+**Ход 33 · `DO`**
+
+> We need stone to mine iron. Stone is directly north of us. We have a wooden pickaxe, so we can mine it with a DO action.
+
+«Для добычи железа нам нужен камень. Он прямо к северу от нас. У нас есть деревянная кирка, поэтому можно добыть его командой DO».
+
+Агент добыл камень (`COLLECT_STONE`).
+
+**Ход 35 · `MAKE_STONE_PICKAXE`**
+
+> We need a stone pickaxe to mine iron. We have the required wood and stone and a crafting table directly in front, so we can craft a stone pickaxe now.
+
+«Чтобы добыть железо, нужна каменная кирка. У нас есть дерево и камень, а верстак прямо перед нами, поэтому теперь мы можем сделать каменную кирку».
+
+Перед ходом в инвентаре было по одной единице дерева и камня. На этот раз команда сработала (`MAKE_STONE_PICKAXE`).
+
+**Ход 40 · `DO`**
+
+> Iron is directly in front of me (west). I have a stone pickaxe, so I can mine it with a DO. […]
+
+«Железо прямо передо мной, к западу. У меня есть каменная кирка, поэтому я могу добыть его командой DO».
+
+В инвентаре появилась единица железа (`COLLECT_IRON`).
+
+</details>
+
+<details>
+<summary><b>Правая GIF · Почему агент прервал поиск железа и что сделал после боя</b> · Примеры reasoning</summary>
+
+Карта 20929. Ниже приведены фрагменты ответов гибрида из поля `<reasoning>`, их перевод и результат каждого действия.
+
+**Ход 135 · `RIGHT`**
+
+> Move east to the adjacent stone block to the east, avoiding combat risking enemies or health.
+
+«Двигаться на восток к соседнему каменному блоку, избегая боя и риска для здоровья».
+
+На соседней клетке справа находился зомби. Агент остался на месте лицом к нему.
+
+**Ход 136 · `DO`**
+
+> We must survive the adjacent zombie before we can explore for iron. The zombie is directly in front of us; we have a stone pickaxe. To kill it we must face it. By pressing DO we attack the zombie. Thus the next action is UP.
+
+«Прежде чем искать железо, нужно пережить встречу с зомби. Он прямо перед нами, у нас есть каменная кирка. Чтобы убить зомби, нужно смотреть на него. Нажав DO, мы атакуем зомби. Значит, следующее действие — UP».
+
+В конце объяснения модель написала `UP`, хотя в поле `<action>` выбрала `DO`. Симулятор выполнил `DO` и зарегистрировал победу над зомби (`DEFEAT_ZOMBIE`).
+
+**Ход 191 · `DO`**
+
+> We are already facing the iron block one step west of our current position. We have a stone pickaxe, so we can mine the iron by performing a DO action. This will add the iron to our inventory and achieve the goal of collecting iron.
+
+«Мы уже смотрим на блок железа в одной клетке к западу. У нас есть каменная кирка, поэтому командой DO можно добыть железо. Оно попадёт в инвентарь, и цель будет достигнута».
+
+Та же команда `DO` теперь применилась к руде. Агент добыл железо (`COLLECT_IRON`).
+
+</details>
+
 [Отчёт на GitHub](REPORT.md) · [Успех по пяти задачам](REPORT.md#успех-по-пяти-задачам) · [Разбор графиков](TRAINING.md) · [Кривые обучения](REPORT.md#кривые-обучения) · [Динамика PPO](REPORT.md#динамика-ppo) · [Архив с report.html](https://github.com/AnastasiayA26/CL-AT-Craftax/archive/refs/heads/main.zip) · [Сравнение выборок](results/sampling/README.md) · [Как повторить эксперименты](ARTIFACTS.md)
 
 Цель исследования — оценить влияние динамической токенизации на выполнение инструкций, согласованность объяснений с наблюдением и длину последовательностей в Craftax. Qwen3-8B и GPT-OSS-20B использовались для генерации демонстраций с фиксированными весами. Предобучение и PPO проводились только для малых моделей.
