@@ -16,6 +16,130 @@ def label(x, y, text, size=20, color=ink, bold=False, anchor="lm"):
     draw.text((x, y), text, font=font, fill=color, anchor=anchor)
 
 
+directions={"UP":(0,-1),"DOWN":(0,1),"LEFT":(-1,0),"RIGHT":(1,0)}
+
+
+def draw_board(draw,state,world,left,top,follow,highlight):
+    row,col=state["position"]
+    if follow:
+        left = min(max(left,col-7),col-5)
+        top = min(max(top,row-9),row-4)
+    for a,line in enumerate(state["tiles"]):
+        for b,tile in enumerate(line):
+            world[col+b-5,row+a-4]=tile
+    for (u,v),tile in world.items():
+        if not (left<=u<left+13 and top<=v<top+14):
+            continue
+        x,y=25+(u-left)*40,88+(v-top)*40
+        def box(a,b,c,d,fill):
+            draw.rectangle((x+a,y+b,x+c,y+d),fill)
+        box(0,0,39,39,{"WATER":"#368ec5","SAND":"#e7c585","LAVA":"#ed6530","PATH":"#a78e76"}.get(tile,"#76ab68"))
+        if tile in ("GRASS","TREE"):
+            p=(u*9+v*13)%26
+            box(p,26,p+3,31,"#608e51")
+            box(p+4,24,p+6,28,"#608e51")
+        if tile=="TREE":
+            box(16,23,23,37,"#70472f")
+            box(4,11,35,28,"#185542")
+            box(10,4,29,25,"#247453")
+            box(11,5,21,10,"#55a960")
+            box(6,13,14,18,"#55a960")
+        if tile in ("STONE","COAL","IRON"):
+            box(0,0,39,39,"#536270")
+            box(1,1,37,35,"#8793a0")
+            box(3,3,29,6,"#b7c5c6")
+            box(29,23,37,35,"#73808c")
+            if tile!="STONE":
+                for h,k in [(6,19),(16,10),(22,24)]:
+                    box(h,k,h+9,k+8,"#273545" if tile=="COAL" else "#a94e31")
+                    if tile=="IRON":
+                        box(h,k,h+7,k+4,"#ffbe86")
+        if tile=="CRAFTING_TABLE":
+            box(3,5,36,35,"#553825")
+            box(5,6,34,27,"#dfa559")
+            for h in (14,24):
+                box(h,6,h+1,27,"#754527")
+            box(5,16,34,18,"#754527")
+    for mx,my,mob in state.get("mobs",[]):
+        x,y=25+(col-left+mx-5)*40,88+(row-top+my-4)*40
+        if mob=="MOB_ARROW":
+            draw.line((x+10,y+30,x+30,y+10),"white",4)
+            continue
+        box(6,5,33,27,"#233244")
+        box(8,7,31,24,{"ZOMBIE":"#a6da59","COW":"#dba672","SKELETON":"#dedede"}[mob])
+        box(11,26,28,35,"#914577" if mob=="ZOMBIE" else "#533c34")
+        for h in (11,23):
+            box(h,13,h+5,18,"#ae2023" if mob=="ZOMBIE" else ink)
+        box(16,21,23,23,ink)
+        if mob=="ZOMBIE":
+            draw.rectangle((x+2,y+2,x+37,y+37),outline="#f54d42",width=2)
+    x,y=25+(col-left)*40,88+(row-top)*40
+    dx,dy=directions[state["facing"]]
+    tx,ty=x+40*dx,y+40*dy
+    draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if highlight else None,"#ffed86",3)
+    draw.ellipse((x,y,x+39,y+39),"#172637","white",2)
+    box(11,23,28,32,"#338bff")
+    box(10,10,29,22,"#ffd49e")
+    box(8,9,31,13,"#ffac29")
+    box(12,5,27,11,"#ffcf49")
+    for h in (14,23):
+        box(h+dx,16+dy,h+2+dx,19+dy,ink)
+    draw.line((x+20+dx*16,y+20+dy*16,x+20+dx*24,y+20+dy*24),"white",5)
+    return left,top
+
+
+def compare_openings():
+    global draw
+    clips = []
+    for stem, folder, title, moves in [
+        ("teacher", "dataset_gptoss","GPT-OSS-20B",[
+            ("LEFT","Дерево слева. Сначала повернусь.","Агент смотрит на дерево."),
+            ("DO","Теперь можно срубить дерево.","Получена первая древесина."),
+            ("UP","На севере есть ещё одно дерево.","Агент пошёл на север."),
+            ("UP","Нужно приблизиться к камню.","Перед агентом дерево."),
+            ("LEFT","Камень к северо-западу.","Агент пошёл на запад.")]),
+        ("hnet","compare_test_hnet_f_grid_pre","H-Net",[
+            ("DO","Я уже смотрю на дерево.","Впереди трава. Дерево слева."),
+            ("LEFT","Повернусь к дереву, затем срублю.","Агент смотрит на дерево."),
+            ("UP","Нужно повернуть к камню.","Дерево осталось несрубленным."),
+            ("UP","На севере дерево. Подойду ближе.","Перед агентом другое дерево."),
+            ("DO","Дерево прямо передо мной.","Получена первая древесина.")]),
+    ]:
+        states = json.loads((out/f"{stem}-20949.json").read_text())
+        with gzip.open(f"artifacts/runs/{folder}/episodes/seed_20949.json.gz") as f:
+            steps = json.load(f)["steps"]
+        assert [x["executed_action"] for x in steps[:5]] == [m[0] for m in moves]
+        panels = []
+        world = {}
+        for turn,(action,reason,result) in enumerate(moves,1):
+            for after in (0,1):
+                state = states[turn-1+after]
+                panel = Image.new("RGB",(560,642),"#102437")
+                draw = ImageDraw.Draw(panel)
+                label(24,36,title,28,"white",True)
+                label(532,36,f"Ход {turn} / 5",23,"#adcbe7",False,"rm")
+                board = Image.new("RGB",(570,676),"#102437")
+                draw_board(ImageDraw.Draw(board),state,world,state["position"][1]-5,state["position"][0]-4,False,False)
+                panel.paste(board.crop((25,88,465,448)),(60,77))
+                label(25,470,reason,25,"#ff9997" if stem=="hnet" and turn==1 else "white",True)
+                label(25,530,action,27,"#ffdc7f",True)
+                label(530,530,f"Древесина   {state['inventory']['wood']}",22,"#8de1c4",True,"rm")
+                label(25,596,result if after else "До действия",23,"#c0d8f1")
+                panels.append(panel)
+        clips.append(panels)
+    frames=[]
+    for pair in zip(*clips):
+        frame=Image.new("RGB",(1130,642),"#eef2f7")
+        for j,panel in enumerate(pair):
+            frame.paste(panel,(j*570,0))
+        frames.append(frame)
+    frames[0].save(out/"reasoning-20949.gif",save_all=True,append_images=frames[1:],
+                   duration=[1800,2200]*5,loop=0)
+
+
+compare_openings()
+
+
 for seed,total in [(20949,40),(20929,191),(30012,150),(30029,239)]:
     qwen = seed in (30012,30029)
     failed = seed == 30029
@@ -47,75 +171,10 @@ for seed,total in [(20949,40),(20929,191),(30012,150),(30029,239)]:
     else:
         assert states[-1]["inventory"]["stone" if qwen else "iron"]==1
     frames, durations, world = [], [], {}
-    directions={"UP":(0,-1),"DOWN":(0,1),"LEFT":(-1,0),"RIGHT":(1,0)}
     for i,state in enumerate(states):
         image=Image.new("RGB",(850,676),"#102437")
         draw=ImageDraw.Draw(image)
-        row,col=state["position"]
-        if zombie or qwen:
-            left = min(max(left,col-7),col-5)
-            top = min(max(top,row-9),row-4)
-        for a,line in enumerate(state["tiles"]):
-            for b,tile in enumerate(line):
-                world[col+b-5,row+a-4]=tile
-        for (u,v),tile in world.items():
-            if not (left<=u<left+13 and top<=v<top+14):
-                continue
-            x,y=25+(u-left)*40,88+(v-top)*40
-            def box(a,b,c,d,fill):
-                draw.rectangle((x+a,y+b,x+c,y+d),fill)
-            box(0,0,39,39,{"WATER":"#368ec5","SAND":"#e7c585","LAVA":"#ed6530","PATH":"#a78e76"}.get(tile,"#76ab68"))
-            if tile in ("GRASS","TREE"):
-                p=(u*9+v*13)%26
-                box(p,26,p+3,31,"#608e51")
-                box(p+4,24,p+6,28,"#608e51")
-            if tile=="TREE":
-                box(16,23,23,37,"#70472f")
-                box(4,11,35,28,"#185542")
-                box(10,4,29,25,"#247453")
-                box(11,5,21,10,"#55a960")
-                box(6,13,14,18,"#55a960")
-            if tile in ("STONE","COAL","IRON"):
-                box(0,0,39,39,"#536270")
-                box(1,1,37,35,"#8793a0")
-                box(3,3,29,6,"#b7c5c6")
-                box(29,23,37,35,"#73808c")
-                if tile!="STONE":
-                    for h,k in [(6,19),(16,10),(22,24)]:
-                        box(h,k,h+9,k+8,"#273545" if tile=="COAL" else "#a94e31")
-                        if tile=="IRON":
-                            box(h,k,h+7,k+4,"#ffbe86")
-            if tile=="CRAFTING_TABLE":
-                box(3,5,36,35,"#553825")
-                box(5,6,34,27,"#dfa559")
-                for h in (14,24):
-                    box(h,6,h+1,27,"#754527")
-                box(5,16,34,18,"#754527")
-        for mx,my,mob in state.get("mobs",[]):
-            x,y=25+(col-left+mx-5)*40,88+(row-top+my-4)*40
-            if mob=="MOB_ARROW":
-                draw.line((x+10,y+30,x+30,y+10),"white",4)
-                continue
-            box(6,5,33,27,"#233244")
-            box(8,7,31,24,{"ZOMBIE":"#a6da59","COW":"#dba672","SKELETON":"#dedede"}[mob])
-            box(11,26,28,35,"#914577" if mob=="ZOMBIE" else "#533c34")
-            for h in (11,23):
-                box(h,13,h+5,18,"#ae2023" if mob=="ZOMBIE" else ink)
-            box(16,21,23,23,ink)
-            if mob=="ZOMBIE":
-                draw.rectangle((x+2,y+2,x+37,y+37),outline="#f54d42",width=2)
-        x,y=25+(col-left)*40,88+(row-top)*40
-        dx,dy=directions[state["facing"]]
-        tx,ty=x+40*dx,y+40*dy
-        draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if i==total and not failed else None,"#ffed86",3)
-        draw.ellipse((x,y,x+39,y+39),"#172637","white",2)
-        box(11,23,28,32,"#338bff")
-        box(10,10,29,22,"#ffd49e")
-        box(8,9,31,13,"#ffac29")
-        box(12,5,27,11,"#ffcf49")
-        for h in (14,23):
-            box(h+dx,16+dy,h+2+dx,19+dy,ink)
-        draw.line((x+20+dx*16,y+20+dy*16,x+20+dx*24,y+20+dy*24),"white",5)
+        left,top = draw_board(draw,state,world,left,top,zombie or qwen,i==total and not failed)
         label(25,42,"Добыча камня" if seed==30012 else "Добыча железа",31,"white",True)
         label(825,42,f"Карта {seed}    /    " + ("Qwen3-8B" if qwen else "Гибрид после PPO"),20,"#b4cbe0",False,"rm")
         label(567,112,f"ХОД   {i:02} / {total}",19,"#a3c4de",True)

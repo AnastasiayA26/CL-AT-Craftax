@@ -219,6 +219,88 @@ Examples of the expected style (different situations):
 
 [Реализация PPO](src/ppo/train.py) использует переходы и из выигранных, и из проигранных игр. Например, если агент добыл камень, но погиб до добычи железа, промежуточный бонус за камень сохраняется.
 
+## Сравнение reasoning на одной карте — GPT-OSS и H-Net
+
+**Обе модели видят дерево слева. Разница в том, куда, по их мнению, смотрит агент.** На первом ходу карты 20949 персонаж смотрит на север. Дерево находится на западе. Команда `DO` действует только на клетку перед персонажем.
+
+![Первые пять ходов GPT-OSS и H-Net на карте 20949. Учитель сначала поворачивается к дереву, а ученик сразу применяет DO.](results/ppo/reasoning-20949.gif)
+
+В GIF синхронно показаны первые пять ходов. Жёлтая рамка выделяет клетку перед агентом. Под картами приведён сокращённый перевод объяснений. Ниже выделены ключевые фразы из поля `<reasoning>`.
+
+| Что сравниваем | GPT-OSS-20B · учитель | H-Net · ученик после предобучения |
+|---|---|---|
+| Общая подцель | “We need wood to craft a pickaxe” | “We need wood to craft a wood pickaxe” |
+| Взгляд на первом ходу | 🟢 “Turning left **will face the tree**” — нужно повернуться | 🔴 “**we are facing it**” — модель ошибочно считает, что уже смотрит на дерево |
+| Действие и результат | `LEFT` разворачивает агента. На втором ходу `DO` приносит древесину. | `DO` применяется к траве. На втором ходу агент поворачивается к дереву. |
+| Что происходит дальше | На третьем ходу агент идёт на север с одной единицей древесины. | На третьем ходу агент переключается на поиск камня и уходит без древесины. На пятом ходу он срубает другое дерево. |
+
+**Одинаковая команда может следовать из разных объяснений.** На третьем ходу оба агента выбрали `UP`. GPT-OSS объяснила это поиском следующего дерева, а H-Net — движением к камню. К этому моменту инвентари уже различались.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<details>
+<summary><b>GPT-OSS · объяснения и команды на ходах 1–5</b></summary>
+
+**Ход 1 · `LEFT`**
+
+> We need wood to craft a pickaxe, and there is a tree one step west. Turning left will face the tree so we can collect wood next turn.
+
+**Ход 2 · `DO`**
+
+> We need iron, but first we must craft a stone pickaxe to mine stone. To craft a stone pickaxe we need 1 wood and 1 stone. We have a tree directly west, so we can collect wood by DO. After that we can move to the stone and craft the pickaxe.
+
+**Ход 3 · `UP`**
+
+> We need to acquire stone to eventually craft a pickaxe and then iron. The nearest resource is a tree 3 steps north. Moving north will bring us closer to the tree, allowing us to collect wood and later build a table to craft a pickaxe.
+
+**Ход 4 · `UP`**
+
+> Move north to reach the stone block needed to craft a stone pickaxe, which is required to mine iron.
+
+**Ход 5 · `LEFT`**
+
+> We need a stone to craft a stone pickaxe, which is required to mine iron. The nearest stone is two steps north and a few steps west. The first step is to move west to get closer to the stone. This action will also change our facing direction and position, satisfying the requirement that an action must change state.
+
+</details>
+
+</td>
+<td width="50%" valign="top">
+
+<details>
+<summary><b>H-Net · объяснения и команды на ходах 1–5</b></summary>
+
+**Ход 1 · `DO`**
+
+> We need wood to craft a wood pickaxe, which is required to mine stone and eventually iron. The tree is one step west and we are facing it, so performing DO will harvest 1 wood.
+
+**Ход 2 · `LEFT`**
+
+> Turn to face the tree to the west so I can collect wood with a DO action.
+
+**Ход 3 · `UP`**
+
+> We need to reach the stone located 4 steps north to mine it for iron. Currently facing west, so we must turn north to face the stone.
+
+**Ход 4 · `UP`**
+
+> We need to acquire wood to craft a table, which is required to make a wood pickaxe. The nearest tree is 2 steps north, so we should move north to reach it.
+
+**Ход 5 · `DO`**
+
+> We need wood to craft a table and later a pickaxe to mine stone and iron. The nearest tree is one step north, so we should chop it to obtain wood.
+
+</details>
+
+</td>
+</tr>
+</table>
+
+**Чем закончилась игра.** GPT-OSS поставила верстак на 17-м ходу и погибла на 150-м. H-Net поставила верстак на 183-м ходу, изготовила каменную кирку на 235-м и добыла железо на 279-м. В этой игре точность первого объяснения не предсказала исход эпизода.
+
+Для сравнения взята H-Net без PPO, обученная на демонстрациях GPT-OSS. Начальная карта и цель совпадают, но у учителя было дополнительное текстовое описание направления взгляда и ближайших объектов. По одной игре нельзя отделить влияние формата входа от влияния архитектуры.
+
 ## Гибрид после PPO на демонстрациях GPT-OSS
 
 <table>
