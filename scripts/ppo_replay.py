@@ -22,33 +22,77 @@ assert run["goal_success"] and run["n_steps"] == 40
 names = ["Древесина", "Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]
 events = [(i, s["new_achievements"][0]) for i, s in enumerate(run["steps"], 1) if s["new_achievements"]]
 assert [k for i, k in events] == run["achievements"]
-frames, durations = [], []
-for i, step in enumerate(run["steps"], 1):
-    image = Image.new("RGB", (880, 400), "#f2f6fa")
-    draw = ImageDraw.Draw(image)
-    label(32, 38, "Добыть железо", 30, ink, True)
-    label(848, 38, "Гибрид после PPO   /   карта 20949", 20, blue, True, "rm")
-    draw.rounded_rectangle((32, 85, 423, 322), 18, ink)
-    label(55, 119, f"ХОД  {i:02} / 40", 19, "#a9c5e0", True)
-    label(55, 172, step["executed_action"], 27, "white", True)
-    hit = step["new_achievements"]
-    if i == 40:
-        label(55, 243, "Железо добыто!", 30, "#66efd1", True)
-        label(55, 285, "COLLECT_IRON", 18, "white")
-    else:
-        label(55, 251, "Новое достижение" if hit else "Нет нового достижения", 20, "#b8dcff")
-        if hit:
-            label(55, 285, hit[0], 19, "#66efd1", True)
-    for j, ((t, _), name) in enumerate(zip(events, names)):
-        y = 104 + 40*j
-        color = teal if t <= i else "#697a8d"
-        draw.ellipse((461,y-8,477,y+8), fill=color if t<=i else None, outline=color,width=2)
-        label(492,y,name,22,color,t<=i)
-        label(845,y,f"ход {t}" if t<=i else "—",18,color,False,"rm")
-    for n in range(40):
-        draw.rounded_rectangle((32+n*20,353,48+n*20,367),3,teal if n<i else "#d2dee9")
+states = json.loads((out/"map.json").read_text())
+assert len(states)==41 and states[-1]["inventory"]["iron"]==1
+frames, durations, world = [], [], {}
+directions={"UP":(0,-1),"DOWN":(0,1),"LEFT":(-1,0),"RIGHT":(1,0)}
+for i,state in enumerate(states):
+    image=Image.new("RGB",(850,676),"#102437")
+    draw=ImageDraw.Draw(image)
+    row,col=state["position"]
+    for a,line in enumerate(state["tiles"]):
+        for b,tile in enumerate(line):
+            world[col+b-5,row+a-4]=tile
+    for (u,v),tile in world.items():
+        x,y=25+(u-17)*40,88+(v-15)*40
+        def box(a,b,c,d,fill):
+            draw.rectangle((x+a,y+b,x+c,y+d),fill)
+        box(0,0,39,39,{"SAND":"#e7c585","LAVA":"#ed6530","PATH":"#a78e76"}.get(tile,"#76ab68"))
+        if tile in ("GRASS","TREE"):
+            p=(u*9+v*13)%26
+            box(p,26,p+3,31,"#608e51")
+            box(p+4,24,p+6,28,"#608e51")
+        if tile=="TREE":
+            box(16,23,23,37,"#70472f")
+            box(4,11,35,28,"#185542")
+            box(10,4,29,25,"#247453")
+            box(11,5,21,10,"#55a960")
+            box(6,13,14,18,"#55a960")
+        if tile in ("STONE","COAL","IRON"):
+            box(0,0,39,39,"#536270")
+            box(1,1,37,35,"#8793a0")
+            box(3,3,29,6,"#b7c5c6")
+            box(29,23,37,35,"#73808c")
+            if tile!="STONE":
+                for h,k in [(6,19),(16,10),(22,24)]:
+                    box(h,k,h+9,k+8,"#273545" if tile=="COAL" else "#a94e31")
+                    if tile=="IRON":
+                        box(h,k,h+7,k+4,"#ffbe86")
+        if tile=="CRAFTING_TABLE":
+            box(3,5,36,35,"#553825")
+            box(5,6,34,27,"#dfa559")
+            for h in (14,24):
+                box(h,6,h+1,27,"#754527")
+            box(5,16,34,18,"#754527")
+    x,y=25+(col-17)*40,88+(row-15)*40
+    dx,dy=directions[state["facing"]]
+    tx,ty=x+40*dx,y+40*dy
+    draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if i==40 else None,"#ffed86",3)
+    draw.ellipse((x,y,x+39,y+39),"#172637","white",2)
+    box(11,23,28,32,"#338bff")
+    box(10,10,29,22,"#ffd49e")
+    box(8,9,31,13,"#ffac29")
+    box(12,5,27,11,"#ffcf49")
+    for h in (14,23):
+        box(h+dx,16+dy,h+2+dx,19+dy,ink)
+    draw.line((x+20+dx*16,y+20+dy*16,x+20+dx*24,y+20+dy*24),"white",5)
+    label(25,42,"Добыча железа",31,"white",True)
+    label(825,42,"Карта 20949    /    Гибрид после PPO",20,"#b4cbe0",False,"rm")
+    label(567,112,f"ХОД   {i:02} / 40",19,"#a3c4de",True)
+    label(567,158,run["steps"][i-1]["executed_action"] if i else "СТАРТ",20,"#ffde82",True)
+    inv=state["inventory"]
+    for j,(k,title) in enumerate([("wood","Дерево"),("stone","Камень"),("iron","Железо")]):
+        label(567,227+36*j,title,21,"white")
+        label(818,227+36*j,str(inv[k]),22,"#72e9be",True,"rm")
+    label(567,344,["Без кирки","Деревянная кирка","Каменная кирка"][inv["pickaxe"]],21,"#ffde82",True)
+    for j,((t,_),name) in enumerate(zip(events,names)):
+        label(567,418+j*40,f"{t:02}" if i>=t else "—",18,"#9cb6cf")
+        label(610,418+j*40,name,19,"#70f2c0" if i>=t else "#9cb6cf",i>=t)
+    if i==40:
+        draw.rounded_rectangle((131,339,429,395),12,ink)
+        label(280,367," Железо добыто! ",29,"white",True,"mm")
     frames.append(image)
-    durations.append(3000 if i==40 else 1100 if hit else 260)
+    durations.append(3000 if i==40 else 950 if i in [0,39] or i in dict(events) else 320)
 frames[0].save(out/"iron.gif", save_all=True, append_images=frames[1:], duration=durations, loop=0)
 
 image = Image.new("RGB", (1080, 620), "white")
@@ -78,3 +122,34 @@ for j,(model,title,color) in enumerate([("hybrid","Гибрид",teal),("gpt2","
 label(540,562,"Цикл PPO",21,ink,True,"mm")
 label(540,597,"В каждом цикле завершаются разные игры. Шкала начинается с 0,9.",19,ink,False,"mm")
 image.save(out/"episode-return.png")
+
+image = Image.new("RGB", (1100, 850), "white")
+draw = ImageDraw.Draw(image)
+label(40,40,"PPO   /   обучение на демонстрациях GPT-OSS",30,ink,True)
+label(40,82,"Заливка — прогрев критика. Одна точка соответствует 16 384 новым игровым ходам.",20)
+for j,(model,title,color) in enumerate([("gpt2","GPT-2",blue),("hybrid","Гибрид",teal)]):
+    folder = Path("logs/ppo/compare_ppo_"+model)
+    rows = [json.loads(l) for l in (folder/"updates.jsonl").read_text().splitlines()]
+    x0=90+530*j
+    label(x0,135,title,26,color,True)
+    for k,(key,cap,axis) in enumerate([("upd_success","Доля побед за цикл, %","Цикл PPO"),
+                                     ("mean_reward","Средняя награда за ход","Суммарные игровые шаги, тыс.")]):
+        top=210+340*k
+        label(x0,top-34,cap,20,ink,True)
+        draw.rectangle((x0,top,x0+48,top+200),"#eef2f7")
+        for n in range(5):
+            y=top+200-50*n
+            draw.line((x0,y,x0+416,y),"#d7e1eb",2)
+            label(x0-10,y,str(n*25) if not k else f"{n*.004:.3f}".replace(".",","),17,ink,False,"rm")
+        pts=[]
+        for i,r in enumerate(rows):
+            assert r["env_steps"]==16384*(i+1)
+            x=x0+i*32
+            pts.append((x,top+200-200*r[key]/(.016 if k else 1)))
+            if not k or i%2==0 or i==13:
+                label(x,top+220,str(round(r["env_steps"]/1000) if k else i+1),16,ink,False,"mm")
+        draw.line(pts,color,4)
+        for x,y in pts:
+            draw.ellipse((x-5,y-5,x+5,y+5),color)
+        label(x0+208,top+260,axis,19,ink,False,"mm")
+image.save(out/"ppo-progress.png")
