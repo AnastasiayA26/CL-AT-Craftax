@@ -1,5 +1,6 @@
 """Check the published numbers against per-episode CSVs and training logs, offline."""
 
+import base64
 import csv
 import hashlib
 import json
@@ -45,21 +46,24 @@ class Report(HTMLParser):
 
 def check_links():
     page = Report()
-    page.feed((ROOT / "report.html").read_text())
-    check(page.tables >= 20, "report tables")
-    md = (ROOT / "REPORT.md").read_text()
-    check(len(re.findall(r"^\|(?:---\|)+$", md, re.MULTILINE)) == page.tables, "Markdown tables")
-    check(md.count("<details") == md.count("</details>") and "</pre>" not in md, "Markdown sections")
-    check(md.count("```text") == (ROOT / "report.html").read_text().count("<pre>"), "Markdown examples")
+    html = (ROOT / "report.html").read_text()
+    page.feed(html)
+    md = (ROOT / "README.md").read_text()
+    check(hashlib.sha256(md.encode()).hexdigest() in html, "HTML is stale")
+    check(md.count("<table>") + len(re.findall(r"^\|[-:|]+\|$", md, re.M)) == page.tables, "Markdown tables")
+    check(md.count("<details>") == html.count("<details>") == html.count("</details>"), "Disclosures")
+    check(md.count("```text") == html.count("<pre>"), "Markdown examples")
+    images = re.findall(r'data-file="([^"]+)" src="data:image/[^;]+;base64,([^"]+)"', html)
+    expected = re.findall(r'(?:src="|!\[[^\n]*?\]\()(results/[^")]+)', md)
+    check([path for path, _ in images] == expected, "Embedded image list")
+    for path, encoded in images:
+        check(base64.b64decode(encoded, validate=True) == (ROOT / path).read_bytes(), path)
     for path, n in [("ppo/comparison", 6), ("zero_shot/achievements", 67), ("zero_shot/qwen", 67)]:
         file = f"results/{path}.svg"
-        check(file in md and len(ET.parse(ROOT / file).findall(".//{*}rect")) == 2 * n + 1, file)
+        check(len(ET.parse(ROOT / file).findall(".//{*}rect")) == 2 * n + 1, file)
     for doc in (
         "README.md",
-        "REPORT.md",
         "ARTIFACTS.md",
-        "results/README.md",
-        "results/sampling/README.md",
         "report.html",
     ):
         source = ROOT / doc
@@ -106,8 +110,7 @@ def outcomes():
 
 
 def check_figures(data):
-    html = (ROOT / "report.html").read_text()
-    md = (ROOT / "REPORT.md").read_text()
+    md = (ROOT / "README.md").read_text()
     for path in (
         "ppo/comparison",
         "zero_shot/achievements",
@@ -120,12 +123,7 @@ def check_figures(data):
     ):
         file = f"results/{path}.svg"
         svg = (ROOT / file).read_text().strip()
-        check(file in md and svg in html and ET.fromstring(svg).find("{*}desc") is not None, file)
-    for path in ("pretraining/loss", "ppo/diagnostics"):
-        file = f"results/{path}.svg"
-        for text, marker in ((md, f"]({file})"), (html, f'data-file="{file}"')):
-            before, found, _ = text.partition(marker)
-            check(found and before.count("<details") == before.count("</details>"), f"inline {file}")
+        check(ET.fromstring(svg).find("{*}desc") is not None, file)
     prompt, answer = example(data)
     text = prompt + answer
     trace = read("results/qwen/boundaries.json")
@@ -163,7 +161,7 @@ def check_figures(data):
     for name in ("GPT-2", "H-Net", "Hybrid"):
         rows = data["qwen_early"].get(name, data["qwen"][name])
         check([r["n"] for r in rows] == [30, 100], name)
-    check("200 карт" in md and "155/200" in md and "144/200" in md, "validation explanation")
+    check("200 валидационных карт" in md and "155/200" in md and "144/200" in md, "validation explanation")
     print("Verified eight figures, validation results and three boundary traces.")
 
 
@@ -259,7 +257,7 @@ def main():
             )
     check(
         data["example"]["seed"] == 30000
-        and data["example"]["input"] in (ROOT / "REPORT.md").read_text(),
+        and len(data["example"]["input"].splitlines()) >= 13,
         "source map",
     )
     check(
@@ -267,10 +265,9 @@ def main():
         and data["example"]["input"].splitlines()[6][5] == "T",
         "map geometry",
     )
-    report = (ROOT / "REPORT.md").read_text()
-    results = re.search(r"^## 6\. .*?^## 7\. ", report, re.MULTILINE | re.DOTALL)
-    check(results is not None, "GPT-OSS results section")
-    check("H-Net" not in results[0], "GPT-OSS policy selection")
+    report = (ROOT / "README.md").read_text()
+    overview = report.split("<!-- overview -->")[1].split("<!-- /overview -->")[0]
+    check("GPT-2" in overview and "Гибрид" in overview and "H-Net" not in overview, "GPT-OSS policy selection")
     prompts = {
         p.stem: json.loads(p.read_text()).get("system_prompt")
         for p in (ROOT / "configs/teachers").glob("*.json")

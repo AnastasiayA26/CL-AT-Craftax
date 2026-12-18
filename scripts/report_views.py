@@ -1,7 +1,5 @@
-"""Generate the GitHub reading view and README from the same data as the offline report."""
+"""Generate README tables and the epoch comparison."""
 
-import re
-from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,56 +137,3 @@ def write_summary(tables):
     svg.append('<text x="28" y="582" font-size="19">Для GPT-2 на данных Qwen после 16 эпох отдельная игровая оценка отсутствует.</text>')
     svg.append("</g></svg>")
     (ROOT / "results/pretraining/epochs.svg").write_text("\n".join(svg) + "\n")
-
-
-def github_view(html):
-    """Preserve text, tables and disclosure widgets. Reference the embedded SVGs by path."""
-    body = html.split("<body>")[1].split("</body>")[0]
-    body = re.sub(r"<nav>.*?</nav>", "", body, flags=re.DOTALL)
-    body = re.sub(r'<div class="kicker">.*?</div>', "", body)
-    body = re.sub(
-        r'<figure data-file="([^"]+)" data-alt="([^"]+)" class="plot">.*?</figure>',
-        lambda m: f"\n\n![{m[2]}]({m[1]})\n\n",
-        body,
-        flags=re.DOTALL,
-    )
-    body = re.sub(r'<h3 id="[^"]+">', "<h3>", body)
-    body = re.sub(r"</?(?:main|header|footer|section)\b[^>]*>", "\n", body)
-    body = re.sub(r'<div class="scroll">(<table>.*?</table>)</div>', r"\1", body, flags=re.DOTALL)
-    body = re.sub(r'<div class="call">(.*?)</div>', r"\n\n> \1\n\n", body)
-    body = re.sub(
-        r"<h([1-4])>(.*?)</h\1>", lambda m: "\n\n" + "#" * int(m[1]) + " " + m[2] + "\n\n", body
-    )
-    body = re.sub(r"<p\b[^>]*>(.*?)</p>", r"\n\n\1\n\n", body, flags=re.DOTALL)
-    body = re.sub(
-        r"<pre>(.*?)</pre>",
-        lambda m: "\n\n```text\n" + unescape(m[1]).strip("\n") + "\n```\n\n",
-        body,
-        flags=re.DOTALL,
-    )
-    body = re.sub(
-        r"(<details(?: open)?><summary>.*?</summary>|</details>|<[uo]l>.*?</[uo]l>)",
-        r"\n\n\1\n\n",
-        body,
-        flags=re.DOTALL,
-    )
-
-    def convert_table(m):
-        rows = []
-        for line in re.findall(r"<tr>(.*?)</tr>", m[0], flags=re.DOTALL):
-            cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", line, flags=re.DOTALL)
-            rows.append("| " + " | ".join(x.replace("|", "&#124;") for x in cells) + " |")
-        rows.insert(1, "|" + "---|" * len(cells))
-        return "\n\n" + "\n".join(rows) + "\n\n"
-
-    body = re.sub(r"<table>.*?</table>", convert_table, body, flags=re.DOTALL)
-    body = re.sub(r'<a href="([^"]+)">(.*?)</a>', r"[\2](\1)", body)
-    body = body.replace(
-        "Все графики и таблицы встроены в этот файл.",
-        "Для чтения без интернета скачайте [автономный HTML](https://raw.githubusercontent.com/AnastasiayA26/CL-AT-Craftax/main/report.html) и откройте его в браузере.",
-    )
-    body = re.sub(r"\n{3,}", "\n\n", body.strip())
-    title, rest = body.split("\n", 1)
-    links = "[Обзор](README.md) · [Результаты по этапам](results/README.md) · [Веса и воспроизведение](ARTIFACTS.md) · [Скачать проект с HTML](https://github.com/AnastasiayA26/CL-AT-Craftax/archive/refs/heads/main.zip)"
-    charts = "[Успех по пяти задачам](#успех-по-пяти-задачам) · [Разбор графиков](TRAINING.md) · [Кривые обучения](#кривые-обучения) · [Динамика PPO](#динамика-ppo) · [Сравнение на 100 картах](#итоговая-проверка-на-30-и-100-картах)"
-    (ROOT / "REPORT.md").write_text(f"{title}\n\n{links}\n\n{charts}\n{rest}\n")
