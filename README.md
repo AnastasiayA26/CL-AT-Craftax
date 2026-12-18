@@ -35,6 +35,18 @@ CL-AT-Craftax/
 
 В Craftax-Symbolic-v1 каждый из девяти этажей имеет размер 48 × 48 клеток. На каждом ходу агент получает локальное окно 9 × 11 с персонажем в центре, легенду, инвентарь, экипировку, направление взгляда и показатели состояния. Инструкция задаётся при старте и повторяется без изменений. Все пять целей достижимы на первом этаже.
 
+### Пять задач агента
+
+В начале игры агент получает одну инструкцию. Для сложной цели он самостоятельно выбирает промежуточные действия. Например, при задании «добыть железо» текст цели остаётся прежним и после установки верстака, и после изготовления кирки.
+
+| Задача | Что нужно сделать | Признак успеха в игре |
+|---|---|---|
+| Установить верстак | Собрать две единицы древесины и поставить верстак на свободную клетку перед собой. | `PLACE_TABLE` |
+| Изготовить деревянную кирку | Иметь одну единицу древесины и находиться рядом с верстаком. | `MAKE_WOOD_PICKAXE` |
+| Добыть камень | Иметь как минимум деревянную кирку, повернуться к соседнему блоку камня и выполнить `DO`. | `COLLECT_STONE` |
+| Изготовить каменную кирку | Иметь по одной единице древесины и камня и находиться рядом с верстаком. | `MAKE_STONE_PICKAXE` |
+| Добыть железо | Иметь как минимум каменную кирку, повернуться к соседнему блоку железа и выполнить `DO`. | `COLLECT_IRON` |
+
 **Ход** — одно применение команды к среде. Программа формирует запрос из наблюдения до действия, извлекает одну команду из ответа, исполняет её и получает следующее наблюдение, награду и признак завершения. Длина объяснения и число повторных запросов до исполнения команды не увеличивают число ходов. Невалидный ответ после исчерпания попыток приводит к NOOP, который занимает ход. Допустимая команда также может оказаться бесполезной, например DO перед железом без каменной кирки.
 
 **Эпизод** заканчивается при выполнении выданной инструкции, смерти или достижении лимита в 300 ходов. Успех определяется флагом соответствующего достижения в симуляторе. Число ходов заранее неизвестно. В демонстрации GPT-OSS на карте 20000 верстак установлен за 11 ходов. На карте 20019 инструкция «добыть железо» сохранялась все 193 хода.
@@ -50,6 +62,140 @@ CL-AT-Craftax/
 | 193 | Железо | +1 |
 
 В таблице правило PPO применено к событиям демонстрации для иллюстрации. Для обучения с подкреплением ученики собирали собственные траектории.
+
+### Один ход глазами учителя и ученика
+
+На первом ходу отложенной карты **20949** цель — добыть железо. Инвентарь пуст. Агент `@` смотрит на север, а дерево `T` стоит вплотную слева, на западе. Чтобы получить древесину, нужно сначала повернуться к дереву командой `LEFT`, а на следующем ходу выполнить `DO`.
+
+**Вход ученика.** GPT-2, H-Net и гибрид получили один и тот же текст. В нём есть цель, карта, легенда, инвентарь, состояние персонажа и формат ответа. Готового объяснения, истории ходов и рекомендации планировщика на входе нет.
+
+<details>
+<summary>Полный вход всех трёх учеников на первом ходу</summary>
+
+```text
+You are playing Craftax. Choose one action for this turn.
+Goal: Collect iron.
+
+Local map (9 rows by 11 columns; north is up, east is right):
+TSSSSSS___S
+TS.TTT..S_S
+.TT......SS
+........T:S
+....T@...:_
+.T........S
+..T......:S
+.........SS
+.T.......SS
+
+Legend: @ = you, standing on grass; T = tree; S = stone; _ = path; . = grass; : = sand.
+Visible items: none. Visible creatures and projectiles: none. All cells are lit.
+
+Inventory:
+  Resources: wood 0, stone 0, coal 0, iron 0, diamond 0, sapphire 0, ruby 0.
+  Supplies: saplings 0, torches 0, arrows 0, books 0.
+  Potions: red 0, green 0, blue 0, pink 0, cyan 0, yellow 0.
+  Equipment: no pickaxe, sword, bow or armour. No equipment enchantments.
+
+HUD:
+  Health 9, food 9, drink 9, energy 9, mana 9, XP 0.
+  Dexterity 1, strength 1, intelligence 1. Facing north.
+  Floor 0, daylight 0.8. Awake and not resting.
+  Learned spells: none. Floor cleared: yes. Boss vulnerable: no.
+
+Explain your next move in English, then give exactly one Craftax action.
+Use this format:
+<reasoning>your reason for this move</reasoning>
+<action>ACTION_NAME</action>
+```
+
+</details>
+
+**Вход учителя.** [Системное сообщение](results/zero_shot/prompt.txt) задаёт правила, рецепты и команды. Пользовательское сообщение содержит информацию из входа ученика и дополнительное описание ближайших объектов. На первом ходу история ещё пуста. При сборе демонстраций Qwen также получала подсказку планировщика.
+
+<details>
+<summary>Дополнительная часть пользовательского сообщения учителя</summary>
+
+**GPT-OSS-20B**
+
+```text
+Language observation:
+You see:
+- tree 1 step west
+- stone 4 steps north
+You face grass at your front (north).
+Alerts: none.
+```
+
+**Qwen3-8B**
+
+```text
+Language observation:
+You see:
+- tree 1 step west
+- stone 4 steps north
+You face grass at your front (north).
+Alerts: none.
+
+Hint for this turn: LEFT. Basis: To collect iron I need 4 wood in total and have 0. The tree is adjacent to the west; pressing LEFT turns me to face it (it blocks movement) so I can then collect wood.
+The hint comes from an exact shortest-path search on this map plus the crafting recipes and is almost always correct, so choose it unless the map clearly shows it is impossible. Write the reasoning as your own first-person thought in one or two short sentences. Cite only facts visible in the observation above (map cells with directions and distances, inventory counts, HUD values) and say how the action moves you toward the goal. Never mention the hint, a navigator, a planner or a recommendation; state the facts yourself.
+Examples of the expected style (different situations):
+<reasoning>No iron is visible on the map and open ground continues to the north, so I explore north to find some.</reasoning>
+<reasoning>The nearest stone is 2 south 3 east and water blocks the direct way, so I first go east along the open grass.</reasoning>
+<reasoning>I have 2 wood and the grass cell east of me is free, so I place the crafting table there.</reasoning>
+```
+
+</details>
+
+**Выход модели.** В поле `<reasoning>` модель объясняет решение, в `<action>` указывает одну команду. Симулятор выполняет только команду. При предобучении на тренировочных картах ответ учителя служит образцом для ученика. В этом примере каждый ученик сгенерировал ответ самостоятельно.
+
+| Модель | Команда | Что произошло |
+|---|---|---|
+| GPT-OSS-20B и Qwen3-8B | `LEFT` | Оба учителя повернулись на запад. Дерево блокирует перемещение, поэтому агент остался на месте. |
+| GPT-2 после PPO | `UP` | Агент пошёл на север в сторону камня. Кирки для добычи камня у него ещё нет. |
+| H-Net после предобучения | `DO` | Модель ошибочно решила, что уже смотрит на дерево. Перед агентом была трава, древесину он не получил. |
+| Гибрид после PPO | `LEFT` | Агент повернулся к дереву. На втором ходу он выполнил `DO` и получил древесину. |
+
+Все три ученика обучались на демонстрациях GPT-OSS. Пример показывает выбор действия в одной ситуации. Модели показаны на разных этапах обучения.
+
+<details>
+<summary>Исходные ответы двух учителей и трёх учеников из журналов игры</summary>
+
+**GPT-OSS-20B**
+
+```text
+<reasoning>We need wood to craft a pickaxe, and there is a tree one step west. Turning left will face the tree so we can collect wood next turn.</reasoning>
+<action>LEFT</action>
+```
+
+**Qwen3-8B**
+
+```text
+<reasoning>The tree is adjacent to the west, and facing it allows me to collect wood, which is necessary for crafting tools to gather iron.</reasoning>
+<action>LEFT</action>
+```
+
+**GPT-2 после PPO**
+
+```text
+<reasoning>We need stone and wood to craft a pickaxe for iron. The stone is 4 steps north, and the coal is 5 steps north and 5 steps east. First we should move toward the stone to collect it, then go to the coal, then collect stone and craft a stone pickaxe to mine iron. The immediate next action is to move north.</reasoning>
+<action>UP</action>
+```
+
+**H-Net после предобучения**
+
+```text
+<reasoning>We need wood to craft a wood pickaxe, which is required to mine stone and eventually iron. The tree is one step west and we are facing it, so performing DO will harvest 1 wood.</reasoning>
+<action>DO</action>
+```
+
+**Гибрид после PPO**
+
+```text
+<reasoning>We need wood to craft a stone pickaxe, which is required to mine iron. The nearest tree is one step west, so we turn west to collect wood.</reasoning>
+<action>LEFT</action>
+```
+
+</details>
 
 ## Как собирались траектории для предобучения и PPO
 
@@ -336,22 +482,6 @@ CL-AT-Craftax/
 
 ![Число побед после 8 и 16 эпох на 30 и 100 картах](results/pretraining/epochs.svg)
 
-## Расчёт награды и интерпретация PPO
-
-При сборе демонстраций отдельно сохраняются встроенная награда Craftax и индикатор выполнения инструкции. Предобучение минимизирует ошибку предсказания текста. Во время PPO используется [отдельное правило](src/ppo/train.py). За достижение цели начисляется 1, за каждую впервые выполненную предпосылку цели — 0,2. Ошибка формата стоит 0,1. Дополнительные штрафы за смерть и время равны нулю.
-
-| Выданная цель | Поощряемые промежуточные достижения |
-|---|---|
-| Верстак | Древесина |
-| Деревянная кирка | Древесина, верстак |
-| Камень | Древесина, верстак, деревянная кирка |
-| Каменная кирка | Древесина, верстак, деревянная кирка, камень |
-| Железо | Древесина, верстак, деревянная кирка, камень, каменная кирка |
-
-**Пример для одной игры.** За 100 ходов агент впервые получил древесину и установил требуемый верстак, ошибок формата не было. Суммарная награда без дисконтирования равна 1,2. Средняя награда за ход равна 1,2 / 100 = 0,012. Повторная добыча древесины не приносит второй бонус. При цели «железо» установка верстака даёт только 0,2 и игра продолжается.
-
-**Цикл PPO** включает сбор новых переходов, расчёт преимуществ и целевых возвратов, затем обновление параметров на этом буфере. Если игра завершена, в освободившемся слоте начинается другая. Незавершённая игра может продолжиться в следующем цикле. В основной серии 128 сред × 128 ходов дают 16 384 перехода за цикл, в серии Qwen 64 × 16 дают 1 024. Частоты целей не менялись по расписанию.
-
 ## Данные и веса
 
 ### Архитектуры учителей
@@ -396,6 +526,22 @@ GPT-OSS-20B и Qwen3-8B генерировали демонстрации с ф�
 ### Демонстрации
 
 [Оба набора демонстраций](https://huggingface.co/datasets/fansic04/craftax-cl-at/tree/main) доступны по запросу. В каждом 800 игр для обучения, 100 для выбора весов и 100 для итоговой проверки.
+
+## Расчёт награды и интерпретация PPO
+
+При сборе демонстраций отдельно сохраняются встроенная награда Craftax и индикатор выполнения инструкции. Предобучение минимизирует ошибку предсказания текста. Во время PPO используется [отдельное правило](src/ppo/train.py). За достижение цели начисляется 1, за каждую впервые выполненную предпосылку цели — 0,2. Ошибка формата стоит 0,1. Дополнительные штрафы за смерть и время равны нулю.
+
+| Выданная цель | Поощряемые промежуточные достижения |
+|---|---|
+| Верстак | Древесина |
+| Деревянная кирка | Древесина, верстак |
+| Камень | Древесина, верстак, деревянная кирка |
+| Каменная кирка | Древесина, верстак, деревянная кирка, камень |
+| Железо | Древесина, верстак, деревянная кирка, камень, каменная кирка |
+
+**Пример для одной игры.** За 100 ходов агент впервые получил древесину и установил требуемый верстак, ошибок формата не было. Суммарная награда без дисконтирования равна 1,2. Средняя награда за ход равна 1,2 / 100 = 0,012. Повторная добыча древесины не приносит второй бонус. При цели «железо» установка верстака даёт только 0,2 и игра продолжается.
+
+**Цикл PPO** включает сбор новых переходов, расчёт преимуществ и целевых возвратов, затем обновление параметров на этом буфере. Если игра завершена, в освободившемся слоте начинается другая. Незавершённая игра может продолжиться в следующем цикле. В основной серии 128 сред × 128 ходов дают 16 384 перехода за цикл, в серии Qwen 64 × 16 дают 1 024. Частоты целей не менялись по расписанию.
 
 ## Как можно улучшить награду при обучении PPO
 
