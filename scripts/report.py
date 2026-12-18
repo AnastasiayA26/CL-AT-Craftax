@@ -311,7 +311,6 @@ def main():
             overview.append([str(size), label, *map(str, scores), f"{scores[2] - scores[1]:+d}"])
     update_table("README.md", "overview", overview)
     validation = validation_rows(data)
-    update_table("README.md", "validation", validation)
     fields["validation"] = table(validation[0], validation[1:])
     early = {"GPT-2": data["qwen"]["GPT-2"], **data["qwen_early"]}
     fields["q_start"] = table(
