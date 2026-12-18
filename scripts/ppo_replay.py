@@ -16,84 +16,118 @@ def label(x, y, text, size=20, color=ink, bold=False, anchor="lm"):
     draw.text((x, y), text, font=font, fill=color, anchor=anchor)
 
 
-with gzip.open("artifacts/runs/compare_test_hybrid_post/episodes/seed_20949.json.gz") as f:
-    run = json.load(f)
-assert run["goal_success"] and run["n_steps"] == 40
-names = ["Древесина", "Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]
-events = [(i, s["new_achievements"][0]) for i, s in enumerate(run["steps"], 1) if s["new_achievements"]]
-assert [k for i, k in events] == run["achievements"]
-states = json.loads((out/"map.json").read_text())
-assert len(states)==41 and states[-1]["inventory"]["iron"]==1
-frames, durations, world = [], [], {}
-directions={"UP":(0,-1),"DOWN":(0,1),"LEFT":(-1,0),"RIGHT":(1,0)}
-for i,state in enumerate(states):
-    image=Image.new("RGB",(850,676),"#102437")
-    draw=ImageDraw.Draw(image)
-    row,col=state["position"]
-    for a,line in enumerate(state["tiles"]):
-        for b,tile in enumerate(line):
-            world[col+b-5,row+a-4]=tile
-    for (u,v),tile in world.items():
-        x,y=25+(u-17)*40,88+(v-15)*40
-        def box(a,b,c,d,fill):
-            draw.rectangle((x+a,y+b,x+c,y+d),fill)
-        box(0,0,39,39,{"SAND":"#e7c585","LAVA":"#ed6530","PATH":"#a78e76"}.get(tile,"#76ab68"))
-        if tile in ("GRASS","TREE"):
-            p=(u*9+v*13)%26
-            box(p,26,p+3,31,"#608e51")
-            box(p+4,24,p+6,28,"#608e51")
-        if tile=="TREE":
-            box(16,23,23,37,"#70472f")
-            box(4,11,35,28,"#185542")
-            box(10,4,29,25,"#247453")
-            box(11,5,21,10,"#55a960")
-            box(6,13,14,18,"#55a960")
-        if tile in ("STONE","COAL","IRON"):
-            box(0,0,39,39,"#536270")
-            box(1,1,37,35,"#8793a0")
-            box(3,3,29,6,"#b7c5c6")
-            box(29,23,37,35,"#73808c")
-            if tile!="STONE":
-                for h,k in [(6,19),(16,10),(22,24)]:
-                    box(h,k,h+9,k+8,"#273545" if tile=="COAL" else "#a94e31")
-                    if tile=="IRON":
-                        box(h,k,h+7,k+4,"#ffbe86")
-        if tile=="CRAFTING_TABLE":
-            box(3,5,36,35,"#553825")
-            box(5,6,34,27,"#dfa559")
-            for h in (14,24):
-                box(h,6,h+1,27,"#754527")
-            box(5,16,34,18,"#754527")
-    x,y=25+(col-17)*40,88+(row-15)*40
-    dx,dy=directions[state["facing"]]
-    tx,ty=x+40*dx,y+40*dy
-    draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if i==40 else None,"#ffed86",3)
-    draw.ellipse((x,y,x+39,y+39),"#172637","white",2)
-    box(11,23,28,32,"#338bff")
-    box(10,10,29,22,"#ffd49e")
-    box(8,9,31,13,"#ffac29")
-    box(12,5,27,11,"#ffcf49")
-    for h in (14,23):
-        box(h+dx,16+dy,h+2+dx,19+dy,ink)
-    draw.line((x+20+dx*16,y+20+dy*16,x+20+dx*24,y+20+dy*24),"white",5)
-    label(25,42,"Добыча железа",31,"white",True)
-    label(825,42,"Карта 20949    /    Гибрид после PPO",20,"#b4cbe0",False,"rm")
-    label(567,112,f"ХОД   {i:02} / 40",19,"#a3c4de",True)
-    label(567,158,run["steps"][i-1]["executed_action"] if i else "СТАРТ",20,"#ffde82",True)
-    inv=state["inventory"]
-    for j,(k,title) in enumerate([("wood","Дерево"),("stone","Камень"),("iron","Железо")]):
-        label(567,227+36*j,title,21,"white")
-        label(818,227+36*j,str(inv[k]),22,"#72e9be",True,"rm")
-    label(567,344,["Без кирки","Деревянная кирка","Каменная кирка"][inv["pickaxe"]],21,"#ffde82",True)
-    for j,((t,_),name) in enumerate(zip(events,names)):
-        label(567,418+j*40,f"{t:02}" if i>=t else "—",18,"#9cb6cf")
-        label(610,418+j*40,name,19,"#70f2c0" if i>=t else "#9cb6cf",i>=t)
-    if i==40:
-        draw.rounded_rectangle((131,339,429,395),12,ink)
-        label(280,367," Железо добыто! ",29,"white",True,"mm")
-    frames.append(image)
-    durations.append(3000 if i==40 else 950 if i in [0,39] or i in dict(events) else 320)
-frames[0].save(out/"iron.gif", save_all=True, append_images=frames[1:], duration=durations, loop=0)
+for seed,total in [(20949,40),(20929,191)]:
+    zombie = seed==20929
+    left,top = 17,15
+    with gzip.open(f"artifacts/runs/compare_test_hybrid_post/episodes/seed_{seed}.json.gz") as f:
+        run = json.load(f)
+    assert run["goal_success"] and run["n_steps"] == total
+    names = ["Древесина", "Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]
+    if zombie:
+        names[5:5] = ["Уголь", "Победа над зомби"]
+    events = [(i, s["new_achievements"][0]) for i, s in enumerate(run["steps"], 1) if s["new_achievements"]]
+    expected = ["COLLECT_WOOD","PLACE_TABLE","MAKE_WOOD_PICKAXE","COLLECT_STONE","MAKE_STONE_PICKAXE"]
+    if zombie:
+        expected.extend(["COLLECT_COAL","DEFEAT_ZOMBIE"])
+    expected.append("COLLECT_IRON")
+    assert [k for i,k in events] == expected
+    assert sorted(expected) == sorted(run["achievements"])
+    states = json.loads((out/("zombie-map.json" if zombie else "map.json")).read_text())
+    assert len(states)==total+1 and states[-1]["inventory"]["iron"]==1
+    frames, durations, world = [], [], {}
+    directions={"UP":(0,-1),"DOWN":(0,1),"LEFT":(-1,0),"RIGHT":(1,0)}
+    for i,state in enumerate(states):
+        image=Image.new("RGB",(850,676),"#102437")
+        draw=ImageDraw.Draw(image)
+        row,col=state["position"]
+        if zombie:
+            left = min(max(left,col-7),col-5)
+            top = min(max(top,row-9),row-4)
+        for a,line in enumerate(state["tiles"]):
+            for b,tile in enumerate(line):
+                world[col+b-5,row+a-4]=tile
+        for (u,v),tile in world.items():
+            if not (left<=u<left+13 and top<=v<top+14):
+                continue
+            x,y=25+(u-left)*40,88+(v-top)*40
+            def box(a,b,c,d,fill):
+                draw.rectangle((x+a,y+b,x+c,y+d),fill)
+            box(0,0,39,39,{"WATER":"#368ec5","SAND":"#e7c585","LAVA":"#ed6530","PATH":"#a78e76"}.get(tile,"#76ab68"))
+            if tile in ("GRASS","TREE"):
+                p=(u*9+v*13)%26
+                box(p,26,p+3,31,"#608e51")
+                box(p+4,24,p+6,28,"#608e51")
+            if tile=="TREE":
+                box(16,23,23,37,"#70472f")
+                box(4,11,35,28,"#185542")
+                box(10,4,29,25,"#247453")
+                box(11,5,21,10,"#55a960")
+                box(6,13,14,18,"#55a960")
+            if tile in ("STONE","COAL","IRON"):
+                box(0,0,39,39,"#536270")
+                box(1,1,37,35,"#8793a0")
+                box(3,3,29,6,"#b7c5c6")
+                box(29,23,37,35,"#73808c")
+                if tile!="STONE":
+                    for h,k in [(6,19),(16,10),(22,24)]:
+                        box(h,k,h+9,k+8,"#273545" if tile=="COAL" else "#a94e31")
+                        if tile=="IRON":
+                            box(h,k,h+7,k+4,"#ffbe86")
+            if tile=="CRAFTING_TABLE":
+                box(3,5,36,35,"#553825")
+                box(5,6,34,27,"#dfa559")
+                for h in (14,24):
+                    box(h,6,h+1,27,"#754527")
+                box(5,16,34,18,"#754527")
+        for mx,my,mob in state.get("mobs",[]):
+            x,y=25+(col-left+mx-5)*40,88+(row-top+my-4)*40
+            if mob=="MOB_ARROW":
+                draw.line((x+10,y+30,x+30,y+10),"white",4)
+                continue
+            box(6,5,33,27,"#233244")
+            box(8,7,31,24,{"ZOMBIE":"#a6da59","COW":"#dba672","SKELETON":"#dedede"}[mob])
+            box(11,26,28,35,"#914577" if mob=="ZOMBIE" else "#533c34")
+            for h in (11,23):
+                box(h,13,h+5,18,"#ae2023" if mob=="ZOMBIE" else ink)
+            box(16,21,23,23,ink)
+            if mob=="ZOMBIE":
+                draw.rectangle((x+2,y+2,x+37,y+37),outline="#f54d42",width=2)
+        x,y=25+(col-left)*40,88+(row-top)*40
+        dx,dy=directions[state["facing"]]
+        tx,ty=x+40*dx,y+40*dy
+        draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if i==total else None,"#ffed86",3)
+        draw.ellipse((x,y,x+39,y+39),"#172637","white",2)
+        box(11,23,28,32,"#338bff")
+        box(10,10,29,22,"#ffd49e")
+        box(8,9,31,13,"#ffac29")
+        box(12,5,27,11,"#ffcf49")
+        for h in (14,23):
+            box(h+dx,16+dy,h+2+dx,19+dy,ink)
+        draw.line((x+20+dx*16,y+20+dy*16,x+20+dx*24,y+20+dy*24),"white",5)
+        label(25,42,"Добыча железа",31,"white",True)
+        label(825,42,f"Карта {seed}    /    Гибрид после PPO",20,"#b4cbe0",False,"rm")
+        label(567,112,f"ХОД   {i:02} / {total}",19,"#a3c4de",True)
+        label(567,158,run["steps"][i-1]["executed_action"] if i else "СТАРТ",20,"#ffde82",True)
+        inv=state["inventory"]
+        for j,(k,title) in enumerate([("wood","Дерево"),("stone","Камень"),("iron","Железо")]):
+            label(567,227+36*j,title,21,"white")
+            label(818,227+36*j,str(inv[k]),22,"#72e9be",True,"rm")
+        label(567,344,["Без кирки","Деревянная кирка","Каменная кирка"][inv["pickaxe"]],21,"#ffde82",True)
+        for j,((t,_),name) in enumerate(zip(events,names)):
+            label(567,(391+j*35 if zombie else 418+j*40),f"{t:02}" if i>=t else "—",18,"#9cb6cf")
+            label(610,(391+j*35 if zombie else 418+j*40),name,19,"#70f2c0" if i>=t else "#9cb6cf",i>=t)
+        if zombie and i==136:
+            draw.rounded_rectangle((123,100,447,156),12,ink)
+            label(285,128,"Зомби побеждён",28,"#70f2c0",True,"mm")
+        if i==total:
+            draw.rounded_rectangle((131,339,429,395),12,ink)
+            label(280,367," Железо добыто! ",29,"white",True,"mm")
+        frames.append(image)
+        if zombie:
+            durations.append(3000 if i==total else 1800 if i==136 else 800 if i in dict(events) or i in (0,190) else 360 if 125<=i<=137 else 100)
+            continue
+        durations.append(3000 if i==total else 950 if i in [0,39] or i in dict(events) else 320)
+    frames[0].save(out/("zombie-iron.gif" if zombie else "iron.gif"), save_all=True, append_images=frames[1:], duration=durations, loop=0)
 
 image = Image.new("RGB", (1080, 620), "white")
 draw = ImageDraw.Draw(image)
