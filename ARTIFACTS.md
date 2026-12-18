@@ -21,14 +21,16 @@
 
 [Репозиторий моделей](https://huggingface.co/fansic04/craftax-cl-at-policies/tree/main) содержит три итоговые политики после предобучения и три после PPO. Файлы `best.pt` выбраны по валидационной потере ответа. Файлы `final.pt` соответствуют 14-му обновлению PPO. Веса учителей и промежуточные сохранения не входят в этот выпуск.
 
-| Политика | Файл на Hugging Face | Настройки | Журнал | Оценка 30 + 100 |
-|---|---|---|---|---|
-| GPT-2 | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-pre.pt) | [Этап 1](configs/pretraining/gpt2_f.json), [этап 2](configs/pretraining/gpt2_f_s2.json) | [1](logs/pretraining/gpt2_f.jsonl), [2](logs/pretraining/gpt2_f_s2.jsonl) | [Оценка](configs/evaluation/compare_test_gpt2_pre.json) |
-| H-Net | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hnet-pre.pt) | [Этап 1](configs/pretraining/hnet_f_grid.json) | [Лог](logs/pretraining/hnet_f_grid.jsonl) | [Оценка](configs/evaluation/compare_test_hnet_f_grid_pre.json) |
-| Гибрид | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-pre.pt) | [Этап 1](configs/pretraining/hybrid_f_grid.json), [этап 2](configs/pretraining/hybrid_f_s2.json) | [1](logs/pretraining/hybrid_f_grid.jsonl), [2](logs/pretraining/hybrid_f_s2.jsonl) | [Оценка](configs/evaluation/compare_test_hybrid_pre.json) |
-| GPT-2 + PPO | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-ppo.pt) | [PPO](configs/ppo/compare_ppo_gpt2.json) | [Обновления](logs/ppo/compare_ppo_gpt2/updates.jsonl), [игры](logs/ppo/compare_ppo_gpt2/episodes.json) | [Оценка](configs/evaluation/compare_test_gpt2_post.json) |
-| Гибрид + PPO | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo.pt) | [PPO](configs/ppo/compare_ppo_hybrid.json) | [Обновления](logs/ppo/compare_ppo_hybrid/updates.jsonl), [игры](logs/ppo/compare_ppo_hybrid/episodes.json) | [Оценка](configs/evaluation/compare_test_hybrid_post.json) |
-| Гибрид + PPO + ratio loss | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo-ratio.pt) | [PPO](configs/ppo/compare_ppo_hybrid_ratio.json) | [Обновления](logs/ppo/compare_ppo_hybrid_ratio/updates.jsonl), [игры](logs/ppo/compare_ppo_hybrid_ratio/episodes.json) | [Оценка](configs/evaluation/compare_test_hybrid_ratio_post.json) |
+[Файлы весов по этапам обучения](README.md#веса-учеников)
+
+| Политика | Настройки | Журнал | Оценка 30 + 100 |
+|---|---|---|---|
+| GPT-2 | [Этап 1](configs/pretraining/gpt2_f.json), [этап 2](configs/pretraining/gpt2_f_s2.json) | [1](logs/pretraining/gpt2_f.jsonl), [2](logs/pretraining/gpt2_f_s2.jsonl) | [Оценка](configs/evaluation/compare_test_gpt2_pre.json) |
+| H-Net | [Этап 1](configs/pretraining/hnet_f_grid.json) | [Лог](logs/pretraining/hnet_f_grid.jsonl) | [Оценка](configs/evaluation/compare_test_hnet_f_grid_pre.json) |
+| Гибрид | [Этап 1](configs/pretraining/hybrid_f_grid.json), [этап 2](configs/pretraining/hybrid_f_s2.json) | [1](logs/pretraining/hybrid_f_grid.jsonl), [2](logs/pretraining/hybrid_f_s2.jsonl) | [Оценка](configs/evaluation/compare_test_hybrid_pre.json) |
+| GPT-2 + PPO | [PPO](configs/ppo/compare_ppo_gpt2.json) | [Обновления](logs/ppo/compare_ppo_gpt2/updates.jsonl), [игры](logs/ppo/compare_ppo_gpt2/episodes.json) | [Оценка](configs/evaluation/compare_test_gpt2_post.json) |
+| Гибрид + PPO | [PPO](configs/ppo/compare_ppo_hybrid.json) | [Обновления](logs/ppo/compare_ppo_hybrid/updates.jsonl), [игры](logs/ppo/compare_ppo_hybrid/episodes.json) | [Оценка](configs/evaluation/compare_test_hybrid_post.json) |
+| Гибрид + PPO + ratio loss | [PPO](configs/ppo/compare_ppo_hybrid_ratio.json) | [Обновления](logs/ppo/compare_ppo_hybrid_ratio/updates.jsonl), [игры](logs/ppo/compare_ppo_hybrid_ratio/episodes.json) | [Оценка](configs/evaluation/compare_test_hybrid_ratio_post.json) |
 
 В ветке с регуляризатором λ = 0,03 и целевой коэффициент сжатия N = 4. Обе ветки гибрида стартуют с одной и той же политики и одинаковой инициализацией отдельного критика. Каждая получила 229 376 шагов. Пути в [конфигурациях](configs/) приводятся относительно каталога запуска. Скрипт загрузки помещает опубликованные веса в `artifacts/ckpt/`, а новое обучение создаёт свои файлы в `reproduction/ckpt/`.
 
@@ -38,15 +40,17 @@
 
 [Семь итоговых политик](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/tree/main) обучены на 26 321 примере. При сборе учитель получал совет планировщика. При оценке ученики играли самостоятельно. У двух наборов весов совпадают некоторые имена файлов, поэтому для каждого я использую свой каталог и [контрольные суммы серии Qwen](configs/qwen_release.json).
 
-| Политика | Файл | Настройки | Журнал | 30 карт | 100 карт |
-|---|---|---|---|---|---|
-| GPT-2 | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/gpt2-pre.pt) | [gpt2_v2](configs/pretraining/gpt2_v2.json) | [Лог](logs/pretraining/gpt2_v2.jsonl) | [Оценка](configs/evaluation/eval_pre_gpt2_v2.json) | [Оценка](configs/evaluation/heldout_pre_gpt2_v2.json) |
-| GPT-2 + PPO | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/gpt2-ppo.pt) | [ppo5_gpt2](configs/ppo/ppo5_gpt2.json) | [Лог](logs/ppo/ppo5_gpt2/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_gpt2.json) | [Оценка](configs/evaluation/heldout_post5_gpt2.json) |
-| H-Net | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hnet-pre.pt) | [hnet_v2s2](configs/pretraining/hnet_v2s2.json) | [Лог](logs/pretraining/hnet_v2s2.jsonl) | [Оценка](configs/evaluation/eval_pre_hnet_v2s2.json) | [Оценка](configs/evaluation/heldout_pre_hnet_v2s2.json) |
-| H-Net + PPO | [hnet-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hnet-ppo.pt) | [ppo5_hnet](configs/ppo/ppo5_hnet.json) | [Лог](logs/ppo/ppo5_hnet/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hnet.json) | [Оценка](configs/evaluation/heldout_post5_hnet.json) |
-| Гибрид | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-pre.pt) | [hybrid_v2s2](configs/pretraining/hybrid_v2s2.json) | [Лог](logs/pretraining/hybrid_v2s2.jsonl) | [Оценка](configs/evaluation/eval_pre_hybrid_v2s2.json) | [Оценка](configs/evaluation/heldout_pre_hybrid_v2s2.json) |
-| Гибрид + PPO | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-ppo.pt) | [ppo5_hybrid](configs/ppo/ppo5_hybrid.json) | [Лог](logs/ppo/ppo5_hybrid/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hybrid.json) | [Оценка](configs/evaluation/heldout_post5_hybrid.json) |
-| Гибрид + PPO + ratio loss | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-ppo-ratio.pt) | [ppo5_hybrid_ratio](configs/ppo/ppo5_hybrid_ratio.json) | [Лог](logs/ppo/ppo5_hybrid_ratio/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hybrid_ratio.json) | [Оценка](configs/evaluation/heldout_post5_hybrid_ratio.json) |
+[Файлы весов по этапам обучения](README.md#веса-учеников)
+
+| Политика | Настройки | Журнал | 30 карт | 100 карт |
+|---|---|---|---|---|
+| GPT-2 | [gpt2_v2](configs/pretraining/gpt2_v2.json) | [Лог](logs/pretraining/gpt2_v2.jsonl) | [Оценка](configs/evaluation/eval_pre_gpt2_v2.json) | [Оценка](configs/evaluation/heldout_pre_gpt2_v2.json) |
+| GPT-2 + PPO | [ppo5_gpt2](configs/ppo/ppo5_gpt2.json) | [Лог](logs/ppo/ppo5_gpt2/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_gpt2.json) | [Оценка](configs/evaluation/heldout_post5_gpt2.json) |
+| H-Net | [hnet_v2s2](configs/pretraining/hnet_v2s2.json) | [Лог](logs/pretraining/hnet_v2s2.jsonl) | [Оценка](configs/evaluation/eval_pre_hnet_v2s2.json) | [Оценка](configs/evaluation/heldout_pre_hnet_v2s2.json) |
+| H-Net + PPO | [ppo5_hnet](configs/ppo/ppo5_hnet.json) | [Лог](logs/ppo/ppo5_hnet/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hnet.json) | [Оценка](configs/evaluation/heldout_post5_hnet.json) |
+| Гибрид | [hybrid_v2s2](configs/pretraining/hybrid_v2s2.json) | [Лог](logs/pretraining/hybrid_v2s2.jsonl) | [Оценка](configs/evaluation/eval_pre_hybrid_v2s2.json) | [Оценка](configs/evaluation/heldout_pre_hybrid_v2s2.json) |
+| Гибрид + PPO | [ppo5_hybrid](configs/ppo/ppo5_hybrid.json) | [Лог](logs/ppo/ppo5_hybrid/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hybrid.json) | [Оценка](configs/evaluation/heldout_post5_hybrid.json) |
+| Гибрид + PPO + ratio loss | [ppo5_hybrid_ratio](configs/ppo/ppo5_hybrid_ratio.json) | [Лог](logs/ppo/ppo5_hybrid_ratio/updates.jsonl) | [Оценка](configs/evaluation/eval_post5_hybrid_ratio.json) | [Оценка](configs/evaluation/heldout_post5_hybrid_ratio.json) |
 
 Для H-Net и гибрида это веса после двух этапов. Первые восемь эпох можно проверить по журналам [H-Net](logs/pretraining/hnet_v2.jsonl) и [гибрида](logs/pretraining/hybrid_v2.jsonl). После установки окружения ученика отдельную оценку можно повторить так.
 

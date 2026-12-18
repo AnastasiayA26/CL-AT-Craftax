@@ -367,7 +367,46 @@ CL-AT-Craftax/
 
 ## Данные и веса
 
-Открытые веса учеников на Hugging Face разделены по учителю. В [серии Qwen](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/tree/main) семь файлов, в [серии GPT-OSS](https://huggingface.co/fansic04/craftax-cl-at-policies/tree/main) — шесть. В [инструкции](ARTIFACTS.md) указано, какой файл нужен для каждого результата.
+### Архитектуры учителей
+
+GPT-OSS-20B и Qwen3-8B генерировали демонстрации с фиксированными весами. В каждом ходе учитель получал цель и описание состояния игры, затем генерировал объяснение и одну команду. Название серии указывает, чьи ответы использовались для предобучения ученика.
+
+| Учитель | Как устроена модель | Как собирались демонстрации |
+|---|---|---|
+| [GPT-OSS-20B](https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json) | Трансформер с 24 слоями и 64 головами внимания. Локальное внимание чередуется с полным. В каждом слое маршрутизатор выбирает для токена 4 из 32 экспертных сетей (MoE). | [Промпт v2](configs/teachers/dataset_gptoss.json) с уточнённой ценой верстака, без планировщика. Параметр `reasoning_effort` установлен в `low`. |
+| [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json) | Плотный трансформер с 36 слоями и 32 головами внимания. Внутри слоя все токены проходят через одну и ту же полносвязную сеть. | [Режим с планировщиком](configs/teachers/dataset.json). Встроенный режим `enable_thinking` отключён. По инструкции модель всё равно записывала краткое объяснение в поле `<reasoning>`. |
+
+Условия сбора различались. По результатам учеников нельзя отдельно оценить влияние архитектуры учителя и подсказок планировщика.
+
+### Архитектуры учеников
+
+В обеих сериях обучались малые модели. Они получали текстовое наблюдение и цель, а затем генерировали объяснение и команду. [Реализации](src/models/architectures.py) различаются тем, как текст делится на элементы последовательности и как они обрабатываются.
+
+| Ученик | Параметров при предобучении | Обработка входа и генерация ответа |
+|---|---:|---|
+| GPT-2 | 5 525 504 | Токенизатор BPE со словарём из 2 048 токенов обучен на тренировочном корпусе соответствующей серии. Трансформер из 6 слоёв шириной 256 с 8 головами внимания предсказывает следующий токен. |
+| H-Net | 5 924 112 | Энкодер Mamba-2 обрабатывает байты. Маршрутизатор объединяет их во фрагменты, которые обрабатывают 6 блоков внимания со SwiGLU. Декодер Mamba-2 предсказывает ответ по байтам. |
+| Гибрид GPT-2 + H-Net | 6 563 856 | Байтовый энкодер, маршрутизатор и декодер устроены как у H-Net. В центре 6 блоков GPT-2 обрабатывают фрагменты переменной длины. |
+
+В итоговых байтовых моделях каждая клетка карты образует отдельный фрагмент с координатами строки и столбца. За пределами карты границы выбирает модель. [Пример разбиения одного наблюдения](results/qwen/token-boundaries.svg).
+
+### Веса учеников
+
+В таблице приведены файлы для воспроизведения опубликованных результатов. Сначала выберите ученика и этап, затем столбец учителя. Одинаковые имена файлов в двух столбцах соответствуют разным весам.
+
+| Ученик | Этап | Демонстрации GPT-OSS | Демонстрации Qwen |
+|---|---|---|---|
+| GPT-2 | После предобучения | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-pre.pt) | [gpt2-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/gpt2-pre.pt) |
+| GPT-2 | После PPO | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/gpt2-ppo.pt) | [gpt2-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/gpt2-ppo.pt) |
+| H-Net | После предобучения | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hnet-pre.pt) | [hnet-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hnet-pre.pt) |
+| H-Net | После PPO | — | [hnet-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hnet-ppo.pt) |
+| Гибрид | После предобучения | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-pre.pt) | [hybrid-pre.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-pre.pt) |
+| Гибрид | После PPO | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo.pt) | [hybrid-ppo.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-ppo.pt) |
+| Гибрид | После PPO с ratio loss | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-policies/blob/main/hybrid-ppo-ratio.pt) | [hybrid-ppo-ratio.pt](https://huggingface.co/fansic04/craftax-cl-at-qwen-policies/blob/main/hybrid-ppo-ratio.pt) |
+
+Для H-Net на демонстрациях GPT-OSS опубликованы только веса после предобучения. Два варианта PPO для гибрида в каждой серии стартовали с одних и тех же весов. Вариант с `ratio loss` дополнительно регулирует степень сжатия последовательности. [Конфигурации, журналы и команды запуска](ARTIFACTS.md).
+
+### Демонстрации
 
 [Оба набора демонстраций](https://huggingface.co/datasets/fansic04/craftax-cl-at/tree/main) доступны по запросу. В каждом 800 игр для обучения, 100 для выбора весов и 100 для итоговой проверки.
 
