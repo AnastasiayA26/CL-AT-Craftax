@@ -16,12 +16,16 @@ def label(x, y, text, size=20, color=ink, bold=False, anchor="lm"):
     draw.text((x, y), text, font=font, fill=color, anchor=anchor)
 
 
-for seed,total in [(20949,40),(20929,191)]:
+for seed,total in [(20949,40),(20929,191),(30012,150),(30029,239)]:
+    qwen = seed in (30012,30029)
+    failed = seed == 30029
+    folder = "zero_shot" if qwen else "compare_test_hybrid_post"
+    stem = {20949:"map",20929:"zombie-map",30012:"qwen-stone",30029:"qwen-iron"}[seed]
     zombie = seed==20929
     left,top = 17,15
-    with gzip.open(f"artifacts/runs/compare_test_hybrid_post/episodes/seed_{seed}.json.gz") as f:
+    with gzip.open(f"artifacts/runs/{folder}/episodes/seed_{seed}.json.gz") as f:
         run = json.load(f)
-    assert run["goal_success"] and run["n_steps"] == total
+    assert run["goal_success"] == (not failed) and run["n_steps"] == total
     names = ["Древесина", "Верстак", "Деревянная кирка", "Камень", "Каменная кирка", "Железо"]
     if zombie:
         names[5:5] = ["Уголь", "Победа над зомби"]
@@ -30,17 +34,25 @@ for seed,total in [(20949,40),(20929,191)]:
     if zombie:
         expected.extend(["COLLECT_COAL","DEFEAT_ZOMBIE"])
     expected.append("COLLECT_IRON")
+    if qwen:
+        limit = 1 if failed else 4
+        expected, names = expected[:limit], names[:limit]
     assert [k for i,k in events] == expected
     assert sorted(expected) == sorted(run["achievements"])
-    states = json.loads((out/("zombie-map.json" if zombie else "map.json")).read_text())
-    assert len(states)==total+1 and states[-1]["inventory"]["iron"]==1
+    states = json.loads((out/f"{stem}.json").read_text())
+    assert len(states)==total+1
+    if failed:
+        assert all(step["executed_action"]=="DO" for step in run["steps"][120:])
+        assert all(not f["inventory"]["pickaxe"] for f in states[120:])
+    else:
+        assert states[-1]["inventory"]["stone" if qwen else "iron"]==1
     frames, durations, world = [], [], {}
     directions={"UP":(0,-1),"DOWN":(0,1),"LEFT":(-1,0),"RIGHT":(1,0)}
     for i,state in enumerate(states):
         image=Image.new("RGB",(850,676),"#102437")
         draw=ImageDraw.Draw(image)
         row,col=state["position"]
-        if zombie:
+        if zombie or qwen:
             left = min(max(left,col-7),col-5)
             top = min(max(top,row-9),row-4)
         for a,line in enumerate(state["tiles"]):
@@ -95,7 +107,7 @@ for seed,total in [(20949,40),(20929,191)]:
         x,y=25+(col-left)*40,88+(row-top)*40
         dx,dy=directions[state["facing"]]
         tx,ty=x+40*dx,y+40*dy
-        draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if i==total else None,"#ffed86",3)
+        draw.rectangle((tx+1,ty+1,tx+38,ty+38),"#ffda65" if i==total and not failed else None,"#ffed86",3)
         draw.ellipse((x,y,x+39,y+39),"#172637","white",2)
         box(11,23,28,32,"#338bff")
         box(10,10,29,22,"#ffd49e")
@@ -104,8 +116,8 @@ for seed,total in [(20949,40),(20929,191)]:
         for h in (14,23):
             box(h+dx,16+dy,h+2+dx,19+dy,ink)
         draw.line((x+20+dx*16,y+20+dy*16,x+20+dx*24,y+20+dy*24),"white",5)
-        label(25,42,"Добыча железа",31,"white",True)
-        label(825,42,f"Карта {seed}    /    Гибрид после PPO",20,"#b4cbe0",False,"rm")
+        label(25,42,"Добыча камня" if seed==30012 else "Добыча железа",31,"white",True)
+        label(825,42,f"Карта {seed}    /    " + ("Qwen3-8B" if qwen else "Гибрид после PPO"),20,"#b4cbe0",False,"rm")
         label(567,112,f"ХОД   {i:02} / {total}",19,"#a3c4de",True)
         label(567,158,run["steps"][i-1]["executed_action"] if i else "СТАРТ",20,"#ffde82",True)
         inv=state["inventory"]
@@ -119,15 +131,23 @@ for seed,total in [(20949,40),(20929,191)]:
         if zombie and i==136:
             draw.rounded_rectangle((123,100,447,156),12,ink)
             label(285,128,"Зомби побеждён",28,"#70f2c0",True,"mm")
+        if failed and i>=121:
+            label(567,500,f"DO подряд   × {i-120}",23,"#ff928e",True)
+            label(567,542,"Нужна каменная кирка",19,"#ff928e")
         if i==total:
             draw.rounded_rectangle((131,339,429,395),12,ink)
-            label(280,367," Железо добыто! ",29,"white",True,"mm")
+            label(280,367,"Гибель агента" if failed else "Камень добыт!" if qwen else " Железо добыто! ",29,"#ff928e" if failed else "white",True,"mm")
+        if qwen:
+            image = image.quantize(colors=128)
+            durations.append(3000 if i==total else 850 if i in dict(events) or i in (0,121,126,total-1) else 70 if failed and i>121 else 100)
+            frames.append(image)
+            continue
         frames.append(image)
         if zombie:
             durations.append(3000 if i==total else 1800 if i==136 else 800 if i in dict(events) or i in (0,190) else 360 if 125<=i<=137 else 100)
             continue
         durations.append(3000 if i==total else 950 if i in [0,39] or i in dict(events) else 320)
-    frames[0].save(out/("zombie-iron.gif" if zombie else "iron.gif"), save_all=True, append_images=frames[1:], duration=durations, loop=0)
+    frames[0].save(out/(f"{stem}.gif" if qwen else "zombie-iron.gif" if zombie else "iron.gif"), save_all=True, append_images=frames[1:], duration=durations, loop=0)
 
 image = Image.new("RGB", (1080, 620), "white")
 draw = ImageDraw.Draw(image)
